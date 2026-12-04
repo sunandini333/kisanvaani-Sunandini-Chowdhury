@@ -1,0 +1,147 @@
+{
+  "source": "mock_price_api (synthetic)",
+  "fetched_at": "2026-12-01T19:30:00+05:30",
+  "records": [
+    {
+      "date": "2026-12-01",
+      "state": "Madhya Pradesh",
+      "mandi": "Indore",
+      "commodity": "soybean",
+      "unit": "Rs/quintal",
+      "min_price": 4310,
+      "max_price": 5420,
+      "modal_price": 4850
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Madhya Pradesh",
+      "mandi": "Indore",
+      "commodity": "wheat",
+      "unit": "Rs/quintal",
+      "min_price": 2550,
+      "max_price": 2910,
+      "modal_price": 2750
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Madhya Pradesh",
+      "mandi": "Indore",
+      "commodity": "gram",
+      "unit": "Rs/quintal",
+      "min_price": 4980,
+      "max_price": 6170,
+      "modal_price": 5560
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Madhya Pradesh",
+      "mandi": "Ujjain",
+      "commodity": "soybean",
+      "unit": "Rs/quintal",
+      "min_price": 3870,
+      "max_price": 4660,
+      "modal_price": 4170
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Madhya Pradesh",
+      "mandi": "Ujjain",
+      "commodity": "wheat",
+      "unit": "Rs/quintal",
+      "min_price": 2590,
+      "max_price": 3010,
+      "modal_price": 2780
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Maharashtra",
+      "mandi": "Lasalgaon",
+      "commodity": "onion",
+      "unit": "Rs/quintal",
+      "min_price": 1970,
+      "max_price": 2330,
+      "modal_price": 2170
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Maharashtra",
+      "mandi": "Pimpalgaon",
+      "commodity": "onion",
+      "unit": "Rs/quintal",
+      "min_price": 1930,
+      "max_price": 2390,
+      "modal_price": 2180
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Maharashtra",
+      "mandi": "Jalgaon",
+      "commodity": "cotton",
+      "unit": "Rs/quintal",
+      "min_price": 6040,
+      "max_price": 7460,
+      "modal_price": 6860
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Telangana",
+      "mandi": "Warangal",
+      "commodity": "cotton",
+      "unit": "Rs/quintal",
+      "min_price": 6880,
+      "max_price": 7770,
+      "modal_price": 7360
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Telangana",
+      "mandi": "Warangal",
+      "commodity": "chilli",
+      "unit": "Rs/quintal",
+      "min_price": 11970,
+      "max_price": 13700,
+      "modal_price": 13010
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Telangana",
+      "mandi": "Miryalaguda",
+      "commodity": "paddy",
+      "unit": "Rs/quintal",
+      "min_price": 2090,
+      "max_price": 2530,
+      "modal_price": 2340
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Tamil Nadu",
+      "mandi": "Thanjavur",
+      "commodity": "paddy",
+      "unit": "Rs/quintal",
+      "min_price": 2060,
+      "max_price": 2410,
+      "modal_price": 2290
+    },
+    {
+      "date": "2026-12-01",
+      "state": "Tamil Nadu",
+      "mandi": "Erode",
+      "commodity": "turmeric",
+      "unit": "Rs/quintal",
+      "min_price": 12550,
+      "max_price": 14340,
+      "modal_price": 13590
+    },
+    {
+      "date": "2026-11-24",
+      "state": "Tamil Nadu",
+      "mandi": "Erode",
+      "commodity": "groundnut",
+      "unit": "Rs/quintal",
+      "min_price": 5300,
+      "max_price": 6520,
+      "modal_price": 5850,
+      "stale_test": true
+    }
+  ]
+}

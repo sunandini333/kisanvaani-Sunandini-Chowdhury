@@ -1,0 +1,4 @@
+scheme_id,name,domain,current_document,superseded_documents,states
+SCH-DRIP,Drip and Sprinkler Subsidy (synthetic state scheme),schemes,knowledge/schemes/drip_subsidy_circular_2026.pdf,knowledge/schemes/drip_subsidy_circular_2025_scanned.pdf,ALL
+SCH-INS,"Crop insurance (PMFBY-style, synthetic)",finance,knowledge/schemes/crop_insurance_claims_guide.docx,,ALL
+SCH-KCC,Kisan Credit Card crop loan (synthetic terms),finance,knowledge/schemes/kcc_loan_guide.md,,ALL

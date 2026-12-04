@@ -1,0 +1,9 @@
+depot_id,name,state,district,villages_served,phone,open_hours
+D01,KrishiSathi Depot Indore,Madhya Pradesh,Indore,Sanwer|Depalpur,+91 7100000001,Mon-Sat 08:00-17:00
+D02,KrishiSathi Depot Ujjain,Madhya Pradesh,Ujjain,Tarana|Mahidpur,+91 7100000002,Mon-Sat 08:00-17:00
+D03,KrishiSathi Depot Nashik,Maharashtra,Nashik,Lasalgaon|Niphad,+91 7100000003,Mon-Sat 08:00-17:00
+D04,KrishiSathi Depot Jalgaon,Maharashtra,Jalgaon,Chopda|Yawal,+91 7100000004,Mon-Sat 08:00-17:00
+D05,KrishiSathi Depot Warangal,Telangana,Warangal,Hanamkonda|Parkal,+91 7100000005,Mon-Sat 08:00-17:00
+D06,KrishiSathi Depot Nalgonda,Telangana,Nalgonda,Miryalaguda|Devarakonda,+91 7100000006,Mon-Sat 08:00-17:00
+D07,KrishiSathi Depot Thanjavur,Tamil Nadu,Thanjavur,Orathanadu|Kumbakonam,+91 7100000007,Mon-Sat 08:00-17:00
+D08,KrishiSathi Depot Erode,Tamil Nadu,Erode,Gobichettipalayam|Bhavani,+91 7100000008,Mon-Sat 08:00-17:00

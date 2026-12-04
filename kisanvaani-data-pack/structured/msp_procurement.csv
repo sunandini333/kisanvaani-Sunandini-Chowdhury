@@ -1,0 +1,7 @@
+commodity,season,msp_rs_per_quintal,coop_procurement_rate_rs_per_quintal,coop_procures,note
+paddy,kharif 2026-27,2400,2420,yes,"SYNTHETIC values for training only, not official MSP"
+cotton,kharif 2026-27,7800,,no,"SYNTHETIC values for training only, not official MSP"
+soybean,kharif 2026-27,5400,5400,yes,"SYNTHETIC values for training only, not official MSP"
+groundnut,kharif 2026-27,7300,,no,"SYNTHETIC values for training only, not official MSP"
+wheat,rabi 2027-28,2650,2650,yes,"SYNTHETIC values for training only, not official MSP"
+gram,rabi 2027-28,5950,,no,"SYNTHETIC values for training only, not official MSP"

@@ -1,0 +1,80 @@
+{
+  "source": "mock_weather_api (synthetic)",
+  "district": "Thanjavur",
+  "state": "Tamil Nadu",
+  "fetched_at": "2026-12-01T21:00:00+05:30",
+  "cache_ttl_minutes": 60,
+  "note": "hourly_rain_probability_pct, where present, is 3-hourly blocks from 00:00",
+  "forecast": [
+    {
+      "date": "2026-12-02",
+      "rain_probability_pct": 10,
+      "rain_mm": 0.0,
+      "temp_min_c": 21.4,
+      "temp_max_c": 29.1,
+      "humidity_pct": 72,
+      "wind_kmph": 14,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-03",
+      "rain_probability_pct": 20,
+      "rain_mm": 0.5,
+      "temp_min_c": 19.7,
+      "temp_max_c": 29.4,
+      "humidity_pct": 69,
+      "wind_kmph": 6,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-04",
+      "rain_probability_pct": 10,
+      "rain_mm": 0.0,
+      "temp_min_c": 22.5,
+      "temp_max_c": 29.1,
+      "humidity_pct": 45,
+      "wind_kmph": 14,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-05",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 20.5,
+      "temp_max_c": 28.3,
+      "humidity_pct": 76,
+      "wind_kmph": 6,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-06",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 21.8,
+      "temp_max_c": 27.6,
+      "humidity_pct": 66,
+      "wind_kmph": 8,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-07",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 20.5,
+      "temp_max_c": 28.8,
+      "humidity_pct": 69,
+      "wind_kmph": 10,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-08",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 18.4,
+      "temp_max_c": 28.2,
+      "humidity_pct": 81,
+      "wind_kmph": 11,
+      "hourly_rain_probability_pct": null
+    }
+  ]
+}

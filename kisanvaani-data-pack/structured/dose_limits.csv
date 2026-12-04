@@ -1,0 +1,13 @@
+chemical,crop,target,max_dose_per_acre,dose_unit,water_litres_per_acre,pre_harvest_interval_days,max_sprays_per_season,do_not_spray_if_rain_within_hours,dataset_note
+Florimectin 5 SG,cotton,pink bollworm,80,g,200,14,2,6,FICTIONAL values
+Florimectin 5 SG,chilli,thrips,80,g,200,7,2,6,FICTIONAL values
+Quinathrin 25 EC,soybean,girdle beetle,300,ml,200,30,2,6,FICTIONAL values
+Quinathrin 25 EC,soybean,stem fly,300,ml,200,30,2,6,FICTIONAL values
+Quinathrin 25 EC,onion,thrips,250,ml,200,14,2,6,FICTIONAL values
+Tebucarb 25 EC,soybean,rust,250,ml,200,30,2,6,FICTIONAL values
+Tebucarb 25 EC,paddy,blast,200,ml,200,21,2,6,FICTIONAL values
+Hexaprozole 5 SC,paddy,sheath blight,400,ml,200,30,2,6,FICTIONAL values
+Hexaprozole 5 SC,onion,purple blotch,400,ml,200,14,2,6,FICTIONAL values
+Imidrin 17.8 SL,cotton,whitefly,50,ml,200,21,2,6,FICTIONAL values
+Imidrin 17.8 SL,paddy,brown planthopper,50,ml,200,21,2,6,FICTIONAL values
+Imidrin 17.8 SL,soybean,whitefly (yellow mosaic vector),50,ml,200,30,1,6,FICTIONAL values

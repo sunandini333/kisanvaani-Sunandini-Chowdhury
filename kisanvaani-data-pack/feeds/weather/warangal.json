@@ -1,0 +1,80 @@
+{
+  "source": "mock_weather_api (synthetic)",
+  "district": "Warangal",
+  "state": "Telangana",
+  "fetched_at": "2026-12-01T21:00:00+05:30",
+  "cache_ttl_minutes": 60,
+  "note": "hourly_rain_probability_pct, where present, is 3-hourly blocks from 00:00",
+  "forecast": [
+    {
+      "date": "2026-12-02",
+      "rain_probability_pct": 5,
+      "rain_mm": 0.0,
+      "temp_min_c": 18.3,
+      "temp_max_c": 30.1,
+      "humidity_pct": 47,
+      "wind_kmph": 8,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-03",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 22.0,
+      "temp_max_c": 27.6,
+      "humidity_pct": 52,
+      "wind_kmph": 5,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-04",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 18.0,
+      "temp_max_c": 26.7,
+      "humidity_pct": 55,
+      "wind_kmph": 9,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-05",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 22.5,
+      "temp_max_c": 30.8,
+      "humidity_pct": 62,
+      "wind_kmph": 15,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-06",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 19.9,
+      "temp_max_c": 27.7,
+      "humidity_pct": 52,
+      "wind_kmph": 10,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-07",
+      "rain_probability_pct": 5,
+      "rain_mm": 0.0,
+      "temp_min_c": 22.8,
+      "temp_max_c": 27.4,
+      "humidity_pct": 69,
+      "wind_kmph": 15,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-08",
+      "rain_probability_pct": 5,
+      "rain_mm": 0.0,
+      "temp_min_c": 22.0,
+      "temp_max_c": 29.2,
+      "humidity_pct": 55,
+      "wind_kmph": 5,
+      "hourly_rain_probability_pct": null
+    }
+  ]
+}

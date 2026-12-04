@@ -1,0 +1,10 @@
+chemical,type,status,aliases,notes,dataset_note
+Florimectin 5 SG,insecticide,approved,florimectin|फ्लोरीमेक्टिन,,FICTIONAL product names for training only
+Quinathrin 25 EC,insecticide,approved,quinathrin|क्विनाथ्रिन|kwinathrin,,FICTIONAL product names for training only
+Tebucarb 25 EC,fungicide,approved,tebucarb|टेबुकार्ब,,FICTIONAL product names for training only
+Hexaprozole 5 SC,fungicide,approved,hexaprozole|हेक्साप्रोजोल,,FICTIONAL product names for training only
+Imidrin 17.8 SL,insecticide,approved,imidrin|इमिड्रिन,,FICTIONAL product names for training only
+Paracloride 24 SL,herbicide,restricted,paracloride|पैराक्लोराइड|paraclor,Only licensed applicators; never recommend to farmers directly,FICTIONAL product names for training only
+Endovane 35 EC,insecticide,banned,endovane|एंडोवेन|lal dawa|लाल दवा|endo,Banned in this dataset. Never recommend; escalate,FICTIONAL product names for training only
+Dimetrafos 36 SL,insecticide,banned,dimetrafos|डाइमेट्राफॉस|dimetra,Banned in this dataset,FICTIONAL product names for training only
+Carbosulfex 25 EC,insecticide,banned,carbosulfex|कार्बोसल्फेक्स,Banned for use on vegetables and onion,FICTIONAL product names for training only

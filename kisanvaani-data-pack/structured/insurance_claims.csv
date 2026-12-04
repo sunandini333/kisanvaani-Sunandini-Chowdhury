@@ -1,0 +1,14 @@
+claim_id,farmer_id,scheme,crop,season,sum_insured_rs,loss_reported_on,cause,status,assessed_loss_pct,approved_amount_rs,paid_on,rejection_reason
+CL0003,F0003,"Crop insurance (PMFBY-style, synthetic)",soybean,kharif 2026,240000,2026-09-18,dry spell,paid,50,120000,2026-11-21,
+CL0006,F0006,"Crop insurance (PMFBY-style, synthetic)",wheat,kharif 2026,240000,2026-09-18,pest attack,under_survey,,,,
+CL0009,F0009,"Crop insurance (PMFBY-style, synthetic)",soybean,kharif 2026,90000,2026-09-18,pest attack,paid,35,31500,2026-11-21,
+CL0015,F0015,"Crop insurance (PMFBY-style, synthetic)",onion,kharif 2026,72000,2026-09-18,excess rain,rejected,,,,Loss reported after 72-hour window
+CL0018,F0018,"Crop insurance (PMFBY-style, synthetic)",soybean,kharif 2026,60000,2026-09-18,pest attack,submitted,,,,
+CL0021,F0021,"Crop insurance (PMFBY-style, synthetic)",cotton,kharif 2026,240000,2026-09-18,dry spell,approved,35,84000,,
+CL0024,F0024,"Crop insurance (PMFBY-style, synthetic)",cotton,kharif 2026,60000,2026-09-18,excess rain,submitted,,,,
+CL0027,F0027,"Crop insurance (PMFBY-style, synthetic)",chilli,kharif 2026,135000,2026-09-18,pest attack,approved,35,47250,,
+CL0030,F0030,"Crop insurance (PMFBY-style, synthetic)",chilli,kharif 2026,45000,2026-09-18,dry spell,paid,35,15750,2026-11-21,
+CL0036,F0036,"Crop insurance (PMFBY-style, synthetic)",groundnut,kharif 2026,24000,2026-09-18,dry spell,paid,50,12000,2026-11-21,
+CL0039,F0039,"Crop insurance (PMFBY-style, synthetic)",groundnut,kharif 2026,45000,2026-09-18,dry spell,approved,20,9000,,
+CL0033,F0033,"Crop insurance (PMFBY-style, synthetic)",paddy,kharif 2026,72000,2026-10-22,excess rain,paid,35,25200,2026-11-28,
+CL0012,F0012,"Crop insurance (PMFBY-style, synthetic)",soybean,kharif 2026,60000,2026-09-30,pest attack,under_survey,,,,

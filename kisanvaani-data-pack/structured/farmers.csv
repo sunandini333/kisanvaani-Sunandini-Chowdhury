@@ -1,0 +1,41 @@
+farmer_id,name,phone,state,district,village,preferred_language,land_acres,category,crops,field_officer_id,member_since
+F0001,Ramesh Patel,+91 7000000001,Madhya Pradesh,Indore,Sanwer,hi,1.2,marginal,soybean|wheat,S001,2015-04-01
+F0002,Sunita Yadav,+91 7000000002,Madhya Pradesh,Ujjain,Tarana,hi,2.0,marginal,soybean|gram,S002,2022-04-01
+F0003,Mohan Lal Verma,+91 7000000003,Madhya Pradesh,Indore,Depalpur,hi,8.0,other,soybean|wheat,S001,2012-04-01
+F0004,Geeta Bai Chouhan,+91 7000000004,Madhya Pradesh,Ujjain,Mahidpur,hi,0.8,marginal,soybean|gram,S002,2020-04-01
+F0005,Rajendra Singh Thakur,+91 7000000005,Madhya Pradesh,Indore,Sanwer,hi,0.8,marginal,gram|soybean,S001,2023-04-01
+F0006,Kamla Devi Malviya,+91 7000000006,Madhya Pradesh,Ujjain,Tarana,hi,8.0,other,wheat|soybean,S002,2019-04-01
+F0007,Shivraj Patidar,+91 7000000007,Madhya Pradesh,Indore,Depalpur,hi,2.4,marginal,soybean|gram,S001,2023-04-01
+F0008,Lakshmi Bai Rathore,+91 7000000008,Madhya Pradesh,Ujjain,Mahidpur,en,4.5,small,wheat|soybean,S002,2015-04-01
+F0009,Dinesh Mukati,+91 7000000009,Madhya Pradesh,Indore,Sanwer,hi,3.0,small,soybean|gram,S001,2018-04-01
+F0010,Pooja Choudhary,+91 7000000010,Madhya Pradesh,Ujjain,Tarana,hi,1.2,marginal,wheat|gram,S002,2021-04-01
+F0011,Sanjay Pawar,+91 7000000011,Maharashtra,Nashik,Lasalgaon,mr,2.4,marginal,onion|cotton,S003,2020-04-01
+F0012,Vaishali Shinde,+91 7000000012,Maharashtra,Nashik,Lasalgaon,mr,1.2,marginal,onion|soybean,S003,2020-04-01
+F0013,Dnyaneshwar Jadhav,+91 7000000013,Maharashtra,Nashik,Niphad,mr,2.4,marginal,soybean|cotton,S003,2021-04-01
+F0014,Sunanda Gaikwad,+91 7000000014,Maharashtra,Nashik,Niphad,mr,2.0,marginal,onion|cotton,S003,2024-04-01
+F0015,Prakash Bhosale,+91 7000000015,Maharashtra,Nashik,Lasalgaon,mr,2.4,marginal,onion|soybean,S003,2013-04-01
+F0016,Mangal Patil,+91 7000000016,Maharashtra,Jalgaon,Chopda,mr,4.5,small,cotton|soybean,S004,2022-04-01
+F0017,Ganesh Kale,+91 7000000017,Maharashtra,Nashik,Niphad,mr,3.0,small,onion|cotton,S003,2017-04-01
+F0018,Rekha Deshmukh,+91 7000000018,Maharashtra,Jalgaon,Yawal,en,2.0,marginal,soybean|onion,S004,2021-04-01
+F0019,Vitthal More,+91 7000000019,Maharashtra,Nashik,Lasalgaon,mr,1.5,marginal,soybean|onion,S003,2014-04-01
+F0020,Anita Thorat,+91 7000000020,Maharashtra,Jalgaon,Chopda,mr,6.0,other,cotton|soybean,S004,2022-04-01
+F0021,Srinivas Reddy,+91 7000000021,Telangana,Warangal,Hanamkonda,te,8.0,other,cotton|paddy,S005,2024-04-01
+F0022,Lakshmi Goud,+91 7000000022,Telangana,Nalgonda,Miryalaguda,te,0.8,marginal,cotton|chilli,S006,2024-04-01
+F0023,Venkatesh Rao,+91 7000000023,Telangana,Warangal,Parkal,te,3.0,small,cotton|chilli,S005,2013-04-01
+F0024,Padma Yadav,+91 7000000024,Telangana,Nalgonda,Devarakonda,en,2.0,marginal,cotton|paddy,S006,2018-04-01
+F0025,Ramulu Naik,+91 7000000025,Telangana,Warangal,Hanamkonda,te,6.0,other,cotton|paddy,S005,2014-04-01
+F0026,Saritha Reddy,+91 7000000026,Telangana,Nalgonda,Miryalaguda,te,2.0,marginal,chilli|paddy,S006,2023-04-01
+F0027,Narsimha Chary,+91 7000000027,Telangana,Warangal,Parkal,te,4.5,small,chilli|paddy,S005,2017-04-01
+F0028,Anjamma Kurma,+91 7000000028,Telangana,Nalgonda,Devarakonda,hi,2.0,marginal,chilli|paddy,S006,2013-04-01
+F0029,Ravi Kumar Mudiraj,+91 7000000029,Telangana,Warangal,Hanamkonda,te,0.8,marginal,cotton|chilli,S005,2022-04-01
+F0030,Swapna Rao,+91 7000000030,Telangana,Nalgonda,Miryalaguda,te,1.5,marginal,chilli|paddy,S006,2021-04-01
+F0031,Murugan Selvam,+91 7000000031,Tamil Nadu,Thanjavur,Orathanadu,ta,1.2,marginal,turmeric|groundnut,S007,2021-04-01
+F0032,Lakshmi Ammal,+91 7000000032,Tamil Nadu,Erode,Gobichettipalayam,ta,6.0,other,groundnut|turmeric,S008,2020-04-01
+F0033,Senthil Kumar,+91 7000000033,Tamil Nadu,Thanjavur,Kumbakonam,ta,0.8,marginal,paddy|groundnut,S007,2022-04-01
+F0034,Kavitha Rajendran,+91 7000000034,Tamil Nadu,Erode,Bhavani,en,8.0,other,groundnut|turmeric,S008,2013-04-01
+F0035,Palanisamy Gounder,+91 7000000035,Tamil Nadu,Thanjavur,Orathanadu,ta,2.4,marginal,turmeric|paddy,S007,2019-04-01
+F0036,Meena Subramanian,+91 7000000036,Tamil Nadu,Erode,Gobichettipalayam,ta,0.8,marginal,groundnut|turmeric,S008,2020-04-01
+F0037,Arumugam Pillai,+91 7000000037,Tamil Nadu,Thanjavur,Kumbakonam,ta,1.5,marginal,groundnut|paddy,S007,2022-04-01
+F0038,Selvi Natarajan,+91 7000000038,Tamil Nadu,Erode,Bhavani,hi,2.4,marginal,paddy|turmeric,S008,2024-04-01
+F0039,Karthik Raja,+91 7000000039,Tamil Nadu,Thanjavur,Orathanadu,ta,1.5,marginal,groundnut|paddy,S007,2021-04-01
+F0040,Valli Muthu,+91 7000000040,Tamil Nadu,Erode,Gobichettipalayam,ta,3.0,small,turmeric|paddy,S008,2013-04-01

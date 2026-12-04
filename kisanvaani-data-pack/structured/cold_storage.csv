@@ -1,0 +1,9 @@
+facility_id,name,state,district,location,capacity_quintal,free_quintal,rate_rs_per_quintal_per_month,suitable_for,min_booking_quintal,last_updated
+C01,Lasalgaon Onion Cold Store,Maharashtra,Nashik,Lasalgaon,5000,820,125,onion,10,2026-12-01T18:00:00+05:30
+C02,Niphad Agri Storage,Maharashtra,Nashik,Niphad,3000,0,115,onion,10,2026-12-01T18:00:00+05:30
+C03,Pimpalgaon Co-op Cold Chain,Maharashtra,Nashik,Pimpalgaon,4000,1350,140,onion|grapes,10,2026-12-01T18:00:00+05:30
+C04,Jalgaon Banana & Produce Store,Maharashtra,Jalgaon,Jalgaon,2500,600,150,banana|onion,10,2026-12-01T18:00:00+05:30
+C05,Indore Multi-Commodity Store,Madhya Pradesh,Indore,Sanwer,6000,2100,95,potato|onion|gram,10,2026-12-01T18:00:00+05:30
+C06,Warangal Chilli Cold Store,Telangana,Warangal,Hanamkonda,8000,1500,105,chilli,10,2026-12-01T18:00:00+05:30
+C07,Erode Turmeric Warehouse,Tamil Nadu,Erode,Erode,7000,2600,60,turmeric,10,2026-12-01T18:00:00+05:30
+C08,Thanjavur Grain Godown,Tamil Nadu,Thanjavur,Orathanadu,9000,3400,35,paddy,10,2026-12-01T18:00:00+05:30

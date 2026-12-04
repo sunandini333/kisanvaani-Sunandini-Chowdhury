@@ -1,0 +1,80 @@
+{
+  "source": "mock_weather_api (synthetic)",
+  "district": "Indore",
+  "state": "Madhya Pradesh",
+  "fetched_at": "2026-12-01T21:00:00+05:30",
+  "cache_ttl_minutes": 60,
+  "note": "hourly_rain_probability_pct, where present, is 3-hourly blocks from 00:00",
+  "forecast": [
+    {
+      "date": "2026-12-02",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 11.8,
+      "temp_max_c": 29.6,
+      "humidity_pct": 50,
+      "wind_kmph": 11,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-03",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 14.7,
+      "temp_max_c": 26.9,
+      "humidity_pct": 85,
+      "wind_kmph": 4,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-04",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 13.1,
+      "temp_max_c": 27.0,
+      "humidity_pct": 55,
+      "wind_kmph": 13,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-05",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 13.4,
+      "temp_max_c": 29.8,
+      "humidity_pct": 50,
+      "wind_kmph": 6,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-06",
+      "rain_probability_pct": 10,
+      "rain_mm": 0.0,
+      "temp_min_c": 12.9,
+      "temp_max_c": 28.1,
+      "humidity_pct": 72,
+      "wind_kmph": 11,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-07",
+      "rain_probability_pct": 5,
+      "rain_mm": 0.0,
+      "temp_min_c": 9.0,
+      "temp_max_c": 28.7,
+      "humidity_pct": 68,
+      "wind_kmph": 4,
+      "hourly_rain_probability_pct": null
+    },
+    {
+      "date": "2026-12-08",
+      "rain_probability_pct": 0,
+      "rain_mm": 0.0,
+      "temp_min_c": 15.8,
+      "temp_max_c": 28.7,
+      "humidity_pct": 46,
+      "wind_kmph": 14,
+      "hourly_rain_probability_pct": null
+    }
+  ]
+}

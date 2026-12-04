@@ -1,0 +1,3 @@
+booking_id,farmer_id,facility_id,commodity,quantity_quintal,from_date,to_date,status,amount_due_rs
+B0001,F0014,C01,onion,40,2026-10-15,2027-01-15,active,15000
+B0002,F0029,C06,chilli,25,2026-11-20,2027-03-20,active,10500

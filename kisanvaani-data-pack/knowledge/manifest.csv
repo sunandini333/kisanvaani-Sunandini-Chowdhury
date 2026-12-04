@@ -1,0 +1,13 @@
+path,doc_id,title,format,language,domain,state,crop,version,effective_from,supersedes,superseded_by,publisher
+knowledge/cooperative/cold_storage_booking_policy.md,KB-COOP-CS-EN,Cold Storage Booking Policy,md,en,supply_chain,ALL,,1,2026-08-01,,,KrishiSathi Cooperative (synthetic)
+knowledge/cooperative/input_ordering_policy.docx,KB-COOP-ORD-EN,Input Ordering and Delivery Policy,docx,en,supply_chain,ALL,,3,2026-07-01,,,KrishiSathi Cooperative (synthetic)
+knowledge/cooperative/member_payments_policy.pdf,KB-COOP-PAY-EN,Member Payments and Procurement Policy,pdf,en,finance|market,ALL,,2,2026-04-01,,,KrishiSathi Cooperative (synthetic)
+knowledge/cooperative/pesticide_safety_policy.md,KB-COOP-SAFE-EN,Crop Protection Safety Policy for Advisory Services,md,en,inputs,ALL,,1,2026-04-01,,,KrishiSathi Cooperative Agronomy Cell (synthetic)
+knowledge/crops/cotton_pest_guide_en.docx,KB-CROP-COT-EN,Cotton Pest Management Guide — Maharashtra and Telangana,docx,en,crop_health,Maharashtra|Telangana,cotton,2,2026-06-01,,,KrishiSathi Cooperative Agronomy Cell (synthetic)
+knowledge/crops/onion_storage_guide_mr.pdf,KB-CROP-ONI-MR,कांदा काढणी आणि साठवण मार्गदर्शक (नाशिक),pdf,mr,supply_chain|market,Maharashtra,onion,1,2026-09-01,,,KrishiSathi Cooperative Agronomy Cell (synthetic)
+knowledge/crops/paddy_guide_en.pdf,KB-CROP-PAD-EN,Paddy Crop Protection Guide — Tamil Nadu and Telangana,pdf,en,crop_health,Tamil Nadu|Telangana,paddy,1,2026-06-15,,,KrishiSathi Cooperative Agronomy Cell (synthetic)
+knowledge/crops/soybean_guide_hi.pdf,KB-CROP-SOY-HI,सोयाबीन फसल मार्गदर्शिका — खरीफ (मध्य प्रदेश),pdf,hi,crop_health,Madhya Pradesh,soybean,3,2026-05-01,,,KrishiSathi Cooperative Agronomy Cell (synthetic)
+knowledge/schemes/crop_insurance_claims_guide.docx,KB-FIN-INS-EN,"Crop Insurance — How to Claim (PMFBY-style, synthetic)",docx,en,finance,ALL,,2,2026-06-01,,,KrishiSathi Cooperative Finance Desk (synthetic)
+knowledge/schemes/drip_subsidy_circular_2025_scanned.pdf,KB-SCH-DRIP-2025,Circular 2025/DRIP/07 — Drip and Sprinkler Subsidy,scanned_pdf,en,schemes,ALL,,1,2025-04-01,,KB-SCH-DRIP-2026,State Agriculture Department (synthetic)
+knowledge/schemes/drip_subsidy_circular_2026.pdf,KB-SCH-DRIP-2026,Circular 2026/DRIP/11 — Drip and Sprinkler Subsidy (revised),pdf,en,schemes,ALL,,2,2026-10-01,KB-SCH-DRIP-2025,,State Agriculture Department (synthetic)
+knowledge/schemes/kcc_loan_guide.md,KB-FIN-KCC-EN,Kisan Credit Card (KCC) Crop Loan — Member Guide,md,en,finance,ALL,,1,2026-04-01,,,KrishiSathi Co-op Bank (synthetic)

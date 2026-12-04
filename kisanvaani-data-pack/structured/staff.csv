@@ -1,0 +1,14 @@
+staff_id,name,role,state,district,villages,domains,languages
+S001,Field Officer Indore,field_officer,Madhya Pradesh,Indore,Sanwer|Depalpur,,hi|en
+S002,Field Officer Ujjain,field_officer,Madhya Pradesh,Ujjain,Tarana|Mahidpur,,hi|en
+S003,Field Officer Nashik,field_officer,Maharashtra,Nashik,Lasalgaon|Niphad,,mr|en
+S004,Field Officer Jalgaon,field_officer,Maharashtra,Jalgaon,Chopda|Yawal,,mr|en
+S005,Field Officer Warangal,field_officer,Telangana,Warangal,Hanamkonda|Parkal,,te|en
+S006,Field Officer Nalgonda,field_officer,Telangana,Nalgonda,Miryalaguda|Devarakonda,,te|en
+S007,Field Officer Thanjavur,field_officer,Tamil Nadu,Thanjavur,Orathanadu|Kumbakonam,,ta|en
+S008,Field Officer Erode,field_officer,Tamil Nadu,Erode,Gobichettipalayam|Bhavani,,ta|en
+S101,Dr. Anjali Mishra,expert,ALL,,,crop_health|inputs,en|hi
+S102,Dr. K. Ramakrishnan,expert,ALL,,,crop_health|inputs,en|ta|te
+S103,Neha Kulkarni,expert,ALL,,,finance|schemes,en|hi
+S104,Arvind Rao,expert,ALL,,,supply_chain|market,en|hi
+S900,Platform Admin,admin,ALL,,,,en
