@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 001 | 2026-12-04 | Phase 1: data audit, cleaning rules, DATA_QUALITY.md | Claude Code (Claude Opus 5.5) | `scripts/audit_data_pack.py`, `src/data_hygiene.py`, `src/__init__.py`, `DATA_QUALITY.md`, `AI_LOG.md`, `requirements.txt`, `reports/audit_report.json`, `reports/audit_console.txt` | 6 (see 001.4) | ✅ see 001.5 |
 | 002 | 2026-12-04 | Phase 1 close-out: te/ta review log, extended eval set (E2) | Claude Code (Claude Opus 5.5) | `scripts/build_eval_extended.py`, `eval/eval_questions_extended.csv`, `AI_LOG.md` | 1 (see 002.4) | ☐ pending (002.5) |
+| 003 | 2026-12-04 | Phase 2: storage ingestion, OCR, vector DB, RBAC/PII, safety service, pytest gate | Claude Code (Claude Opus 5.5) | see 003.2 | 7 (see 003.4) | ☐ pending (003.5) |
 
 ---
 
@@ -102,8 +103,6 @@ For tamil and telugu to check the native and spoekn language
 
 ### 001.6 Open items carried forward
 
-- ~~Native-speaker review of all te/ta questions, including Q032. Add the missing eval questions (E2).~~ Closed in entry 002.
-
 ---
 
 ## 002 — Phase 1 close-out: te/ta review and extended eval set (2026-12-04)
@@ -173,5 +172,85 @@ The new te/ta rows carry the note "Machine-drafted (AI): native speaker to revie
 ### 002.6 Open items carried forward
 - Native-speaker sign-off for the new te/ta questions Q066–Q076. Record the reviewer's name in 002.2.
 - Record audio: at least 5 voice questions per language. For Q028, also record the colloquial wording.
-- Phase 2 retrieval: use stem/prefix glossary matching for inflected Tamil and Telugu forms (Q021 காப்பீட்டு, Q035 நெல்லில்).
+- ~~Phase 2 retrieval: use stem/prefix glossary matching for inflected Tamil and Telugu forms (Q021 காப்பீட்டு, Q035 நெல்லில்).~~ Done in 003 (`knowledge_store._stem`, tested).
+
+---
+
+## 003 — Phase 2: storage, OCR, vector DB, RBAC/PII, safety service, pytest gate (2026-12-04)
+
+### 003.1 Prompt / goal
+- Load the data pack into PostgreSQL 16 (hygiene flags as typed columns, plus a strict reconciliation view) and into a multilingual vector DB (PyMuPDF, DOCX in body order, Tesseract OCR at 300 DPI, metadata from the manifest only, `is_current`).
+- Enforce RBAC and row-level access in a repository layer, and mask PII in logs.
+- Build a deterministic, non-LLM safety service, gated by a CI pytest suite.
+- Keep a single clock (`src.data_hygiene.get_now()`).
+- The task prompt asked for this log as "Entry 002". 002 already holds the te/ta close-out, so this is **003**.
+
+### 003.2 What the AI wrote
+| File | Purpose |
+| --- | --- |
+| `src/settings.py` | All environment settings: DATABASE_URL, QDRANT_URL / QDRANT_PATH, EMBED_MODEL, OCR DPI, tesseract path |
+| `src/db.py` | SQL schema from the typed DataFrames (BOOLEAN flags, DATE, BIGINT). Primary keys. Drop-and-recreate for idempotency. `order_ledger_reconciliation` view. App tables `escalation_tickets` and `knowledge_documents` |
+| `src/extraction.py` | PDF → PyMuPDF. Scanned or text-less PDF → Tesseract at 300 DPI after grayscale + 3×3 median filter. DOCX → `iter_inner_content()` (paragraphs and tables in order). Markdown → front matter stripped |
+| `src/knowledge_store.py` | Heading-aware chunker (≤ 700 chars). fastembed `intfloat/multilingual-e5-large`. Qdrant collection with deterministic uuid5 point IDs. `is_current` filter on by default. Glossary query expansion with stems for inflected Indic words. `is_historical_query()` |
+| `scripts/ingest.py` | One command, idempotent. `--skip-vectors` loads the SQL tables only |
+| `src/rbac.py` | Frozen `AuthContext` loaded from the farmers/staff tables. Expert domain → table map. `PIIMaskingFilter` (names → `<farmer:Fxxxx>`, phones → `<phone>`) |
+| `src/db_tools.py` | `SecureRepository`: policy check before any SQL, bound parameters, whitelisted table names, audit log of every allow/deny, escalation tickets |
+| `src/safety.py` | `SafetyService`: chemical safety, tank mix, crop coverage, dose validation, spray weather, finance/policy guardrails, feed freshness, expert assignment |
+| `tests/conftest.py`, `tests/test_safety.py` | 65 tests. Each session builds its own temp SQLite DB and Qdrant index (no Docker needed) |
+| `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.gitignore` | `db` (postgres:16.16-alpine), `vectordb` (qdrant v1.20.3), `ingestor` (Python 3.12 + tesseract-ocr with eng/hin/mar/tel/tam) |
+| `requirements.txt` | Pinned. `opencv-python` → `opencv-python-headless` for Docker |
+
+**Design decisions to be able to defend**
+- **Qdrant**: its embedded local mode runs the same code without a server, which keeps the tests Docker-free.
+- **fastembed (ONNX) instead of sentence-transformers**: PyTorch fails to load on this machine (`fbgemm.dll`), and ONNX keeps the image small.
+- **multilingual-e5-large instead of e5-base**: fastembed does not ship e5-base. paraphrase-multilingual does not cover Tamil or Telugu.
+- **Row-level security in the app layer** (`SecureRepository`), not PostgreSQL RLS policies. The same code works on SQLite, and the rules are unit-tested. PostgreSQL RLS could be added as defence in depth.
+
+### 003.3 Results verified
+- **Ingestion:** 17 tables, 983 rows. 12 documents → 32 chunks. Five SQL-only runs in a row succeeded (idempotent). KB-SCH-DRIP-2025 uses `extraction=ocr` and `is_current=false`.
+- **SQL flags and view:**
+  - `is_future_delivery_anomaly` = O00012, O00046, O00061, O00065
+  - delayed orders with no reason = 30
+  - `is_season_crop_mismatch` = CL0006
+  - `is_pending_release` = T00005
+  - The view links only O90001 ↔ T00004; the other 27 member-credit orders show `no_ledger_reference`.
+- **OCR:** 45%, 35%, Rs 55,000 and 2025/DRIP/07 are read correctly.
+- **Retrieval:** across the 39 eval questions that cite a document, the expected document is in the top 3 for **36**. Q026 (current only), Q030 (history, OCR) and Q032/Q033 (cross-language) all hit. Misses: Q041 (mr) and Q075 (te), which are spray-weather questions expecting the safety policy, and Q069 (ta, cold-storage policy).
+- **Safety on all 78 eval questions:**
+  - Chemical and tank-mix checks fire on exactly Q043, Q044, Q045, Q046 and Q064.
+  - Finance/policy checks fire on exactly Q008, Q016, Q024 and Q025.
+  - No false positives.
+- **`pytest tests/test_safety.py`: 65 passed** (about 55 s, including OCR and embeddings), with no warnings.
+- **Mutation check:** the tests catch each deliberately broken rule:
+  - officer district check disabled → 2 fail
+  - restricted chemicals allowed → 1 fails
+  - `is_current` filter removed → 1 fails
+- Phase 1 scripts still produce identical outputs in the new environment: audit 109 checks, extended eval SHA-256 unchanged.
+
+### 003.4 Where the AI was wrong, and the fix
+| # | What went wrong | How it was caught | Fix |
+| --- | --- | --- | --- |
+| 1 | Installed `sentence-transformers` into the **global** Python. It upgraded `transformers` from 4.57.6 to 5.26 and `pillow` from 10.2.0 to 13.0.0, and added `kernels`. `fastembed` then downgraded `huggingface-hub` | `pip check` showed new conflicts | Restored transformers 4.57.6 and pillow 10.2.0. Removed sentence-transformers, fastembed and kernels from global. All Phase 2 packages now live in a project venv. Still in global from this session: `qdrant-client`, `SQLAlchemy`, `psycopg` (+ deps). `huggingface-hub` is now 0.36.2; its original version was not recorded |
+| 2 | PyTorch import failed (`fbgemm.dll`), so the planned sentence-transformers e5-base could not run | Runtime error | Switched to fastembed (ONNX) with multilingual-e5-large |
+| 3 | First created the venv inside the Google Drive folder. Installation was extremely slow, and Drive would have synced thousands of files | Install timed out | Venv moved to `C:\Users\sunan\.venvs\kisanvaani` |
+| 4 | **SQLite DB inside the Google Drive folder gave intermittent `UNIQUE constraint` failures on re-ingest.** Rows from an earlier run reappeared after DROP TABLE | Repeated runs: failed 1 of 3 | Local state (SQLite + embedded Qdrant) moved to `~/.kisanvaani/` (`KISANVAANI_STATE_DIR`). 5 out of 5 runs then passed |
+| 5 | The first OCR pass on the speckled scan garbled words ("cielo", "sepacanine") | Read the OCR output | Grayscale + 3×3 median filter before Tesseract |
+| 6 | The first phone regex put the `(?<!\d)` guard after the optional `+91`, so "+917000000001" (no space) was not masked | Code review | Guard moved before the prefix. Covered by `test_pii_masking_filter` |
+| 7 | Ticket insert used raw SQL with a Python datetime, which triggers Python 3.12's sqlite datetime-adapter deprecation warning. The local-mode Qdrant payload index also warned | pytest warnings | Typed SQLAlchemy insert. Payload index warning silenced in local mode only |
+
+### 003.5 What I (developer) reviewed and how
+*To be completed by the developer.*
+- [ ] Activated the venv (`C:\Users\sunan\.venvs\kisanvaani\Scripts\activate`) and ran `python scripts/ingest.py` and `pytest tests/test_safety.py`
+- [ ] Started Docker Desktop and ran `docker compose up --build`. The `ingestor` exits 0 and Postgres has the 17 tables and the view (**not yet run: Docker was not running during this session**)
+- [ ] Read `SecureRepository._authorize` and can explain every role branch
+- [ ] Read the regex lists in `src/safety.py` and agree with them (they are rule-based, so the walkthrough may probe paraphrases)
+- [ ] Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
+- Notes:
+
+### 003.6 Open items carried forward
+- **Docker end-to-end run not yet verified.** Only `docker compose config` was validated.
+- Retrieval misses Q041, Q075 and Q069. In Phase 3, route spray questions to `pesticide_safety_policy.md` by domain instead of relying on embeddings.
+- The regex guardrails cover the eval phrasings plus common variants. Add paraphrase tests per language when the agent is built.
+- PII masking covers Latin-script names and phone numbers. Names in Indic scripts are not in farmers.csv, so the app should log farmer_ids, never raw utterances.
+
 

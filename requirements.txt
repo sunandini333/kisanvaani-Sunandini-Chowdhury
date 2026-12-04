@@ -1,7 +1,20 @@
-# Phase 1: data audit + data_hygiene (versions as verified on 2026-12-04)
+# KisanVaani — pinned versions (verified together on 2026-12-04, Python 3.12)
+
+# Data + hygiene (Phase 1)
 pandas==3.0.6
 numpy==2.5.4
-opencv-python==4.10.0.84   # photo quality gate (brightness, Laplacian sharpness)
-pymupdf==2.2               # PDF text extraction; handles Devanagari correctly
-pypdf==7.2.0               # used by the audit only, to show it corrupts Devanagari
-python-docx==1.2.0         # DOCX paragraphs + tables
+opencv-python-headless==4.10.0.84   # photo quality gate; headless = no GUI libs needed in Docker
+pymupdf==2.2                        # PDF text extraction (correct Devanagari)
+pypdf==7.2.0                        # audit only: demonstrates the Devanagari corruption
+python-docx==1.2.0                  # DOCX paragraphs + tables in body order
+
+# Storage + OCR (Phase 2)
+SQLAlchemy==2.1.9                   # one code path for SQLite (local) and PostgreSQL (Docker)
+psycopg[binary]==3.3.9              # PostgreSQL driver
+qdrant-client==1.20.0               # vector DB client (server or embedded local mode)
+fastembed==0.9.1                    # ONNX multilingual-e5 embeddings, no PyTorch
+pytesseract==0.3.13                 # needs the tesseract binary (apt tesseract-ocr / UB-Mannheim on Windows)
+pillow==13.0.0
+
+# Tests
+pytest==9.2.0

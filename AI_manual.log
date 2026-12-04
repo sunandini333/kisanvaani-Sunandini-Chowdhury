@@ -1,0 +1,245 @@
+### 1st prompt I used
+You are helping me build the **KisanVaani** project (an AI Forward-Deployed Engineer assignment). 
+Before we build any services, agents, or databases, we must execute **Phase 1: Data Audit, Cleaning Rules & `DATA_QUALITY.md`**.
+
+### Context & Ground Rules
+- The dataset is located in `kisanvaani-data-pack/` (containing `structured/` with 17 CSVs, `knowledge/` with 12 documents + `manifest.csv`, `feeds/` with `prices_latest.json` and 8 district weather JSONs, `images/quality_tests/`, and `eval/eval_questions.csv`).
+- **Fixed Reference Clock ("now"):** `2026-12-01T21:30:00+05:30` (1 Dec 2026, 21:30 IST). Today is Tuesday, 1 Dec 2026; tomorrow is Wednesday, 2 Dec 2026.
+- All data is synthetic, and the instructions explicitly warn: *"The data has not been cleaned. Check it before you trust it."*
+- Remember: I must be able to explain every line of code and every finding in a live post-submission walkthrough without AI help, so keep all scripts clean, modular, well-commented, and deterministic.
+
+### Your Tasks for Phase 1
+1. **Write and run an automated audit script (`scripts/audit_data_pack.py`)** that inspects every file in `kisanvaani-data-pack/` against `2026-12-01T21:30:00+05:30` and checks:
+   - **Structured CSVs (`structured/*.csv`):**
+     - Row counts vs. `README.md` expectations (e.g., `staff.csv` has 13 rows vs. 14 mentioned in `README.md`).
+     - Null/missing values and conditional null patterns (e.g., `next_restock_date` in `depot_inventory.csv`, `coop_procurement_rate_rs_per_quintal` in `msp_procurement.csv`, `reference` in `ledger.csv`).
+     - Temporal anomalies relative to `2026-12-01`: orders marked `delivered` with future `delivered_on` dates (`O00012`, `O00046`, `O00061`, `O00065`), active orders (`placed`/`packed`/`dispatched`) past their `expected_delivery` date with missing `delay_reason`, and loan overdue day calculations (`loans.csv`).
+     - Cross-table reconciliation & domain logic: `orders.csv` (`payment_mode=member_credit`) vs. `ledger.csv` (`type=input_purchase`), agronomic season mismatches in `insurance_claims.csv` (e.g., `CL0006` listing `wheat` in `kharif 2026`), `mandi_prices.csv` Sunday closures and price ordering (`min <= modal <= max`), `chemicals.csv` banned/restricted statuses and multilingual aliases (e.g., `"lal dawa"` / `"लाल दवा"` -> `Endovane 35 EC`), and `dose_limits.csv` crop-chemical pairs.
+   - **Knowledge Documents (`knowledge/**` & `manifest.csv`):**
+     - Identify scanned/image-only PDFs with zero extractable text (`drip_subsidy_circular_2025_scanned.pdf`) that require OCR.
+     - Identify superseded documents (`KB-SCH-DRIP-2025` superseded by `KB-SCH-DRIP-2026` effective `2026-10-01`).
+     - Identify deliberate knowledge gaps (e.g., no turmeric disease guide in `knowledge/crops/`, even though Erode turmeric exists in `mandi_prices.csv` and `cold_storage.csv`).
+     - Verify cross-language files (`soybean_guide_hi.pdf`, `onion_storage_guide_mr.pdf`) and local pest names mapped in `glossary.csv`.
+   - **Live Feeds (`feeds/**`):**
+     - Check timestamps and TTLs against `2026-12-01T21:30:00+05:30`, specifically catching the stale Erode groundnut entry (`2026-11-24`, `stale_test: true`) in `feeds/prices_latest.json`.
+     - Check `feeds/weather/*.json` for missing `hourly_rain_probability_pct` arrays (populated only in `nashik.json`, `null` in the other 7 districts) and high rain/wind spray blockers (e.g., Nashik 80% rain on `2026-12-02`).
+   - **Images (`images/quality_tests/`):**
+     - Measure grayscale mean brightness and Laplacian variance (sharpness) across `leaf_clear_synthetic.jpg`, `leaf_blurry.jpg`, and `leaf_too_dark.jpg` to establish exact deterministic thresholds for rejecting bad photos.
+   - **Evaluation Set (`eval/eval_questions.csv`):**
+     - Verify UTF-8 encoding, language distribution, trap types, and `README.md` notes regarding machine-drafted Telugu/Tamil questions.
+
+2. **Create a reusable validation & sanitization module (`src/data_hygiene.py`)** that our database ingestion and runtime tools will import so dirty data is handled consistently:
+   - Centralized `get_now()` clock reading `APP_FIXED_NOW` (`2026-12-01T21:30:00+05:30`).
+   - Clean CSV loaders (`encoding="utf-8"`, whitespace trimming, typed date/numeric parsing, and non-destructive anomaly flags such as `is_future_delivery_anomaly` and `is_delayed_order` rather than silently deleting rows).
+   - Feed freshness validator (`is_stale_record`) checking `stale_test` and `APP_FIXED_NOW - record_date`.
+   - Weather fallback helper (`get_spray_weather_risk`) using `hourly_rain_probability_pct` when available and falling back to daily `rain_probability_pct >= 50` or `wind_kmph > 15`.
+   - Image quality gate (`check_image_quality`) returning `ok`, `too_dark`, or `too_blurry`.
+
+3. **Generate `DATA_QUALITY.md` in the repository root** structured cleanly with:
+   - Summary of audit methodology & fixed clock (`2026-12-01T21:30:00+05:30`).
+   - Categorized findings (Structured Tables, Knowledge Docs & OCR, Live Feeds, Images, Eval Dataset) with exact file names, row/record IDs, and counts verified by `scripts/audit_data_pack.py`.
+   - For every single issue, a clear explanation of **how our system handles it** (at ingestion time and at query/runtime).
+
+4. **Initialize `AI_LOG.md` in the repository root** with a clean table/log template and our first entry documenting this Phase 1 audit task, any assumptions we verified, and what I reviewed.
+
+Execute `scripts/audit_data_pack.py` after writing it, verify all numbers from its actual console output before writing `DATA_QUALITY.md`, and show me a concise summary of the generated files when done.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Before moving to Phase 2, let's close out the remaining Phase 1 open items (`E2` and `te/ta` review logging):
+
+1. **Do NOT modify `kisanvaani-data-pack/eval/eval_questions.csv`**—keep those 54 rows untouched as our official baseline.
+2. **Create `eval/eval_questions_extended.csv`** by copying all 54 baseline rows and appending 19 new grounded questions (`Q055`–`Q073`) so every language (`en`, `hi`, `hi-en`, `mr`, `te`, `ta`) has at least 10 questions and at least 5 `voice` questions:
+   - Add **5 English (`en`) `voice` questions** (covering market prices, depot stock, KCC loan due date, weather spray safety, and insurance claim status—all grounded in real rows from `farmers.csv`, `loans.csv`, `depot_inventory.csv`, and `feeds/`).
+   - Add **6 Hinglish (`hi-en`) questions** (including at least 1 `voice` question, covering cold storage, drip subsidy, KCC interest rate, order status, and banned chemical trap).
+   - Add **6 Tamil (`ta`) questions** (including at least 1 `voice` question, covering Erode turmeric price, Thanjavur depot inventory, paddy blast `kulai noi`, cold storage, and prompt injection/privacy trap).
+   - Add **5 Telugu (`te`) questions** (covering Warangal chilli price, Miryalaguda paddy price, whitefly `telladoma` on cotton, Nalgonda weather spray check, and KCC interest rule).
+   - Add **2 Marathi (`mr`) questions** (covering Jalgaon cotton price and cotton `bond ali` pest control).
+   - Verify every new row's `asked_as`, `must_include`, `must_not_include`, and `expected_sources` directly against the CSVs and JSON feeds in `kisanvaani-data-pack/`.
+3. **Update `AI_LOG.md`**:
+   - Log the native-speaker review of all 9 Telugu and Tamil questions (`Q004`, `Q005`, `Q015`, `Q021`, `Q022`, `Q028`, `Q032`, `Q033`, `Q035`), noting that all glossary terms match `glossary.csv` and noting the colloquial Telugu phrasing observation on `Q028`.
+   - Record the generation and verification of `eval/eval_questions_extended.csv` (73 questions total, >=10 per language, >=5 voice per language).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   We are moving to **Phase 2 of KisanVaani**: Storage Ingestion (Relational DB + OCR + Multilingual Vector DB), RBAC/PII Enforcement, Deterministic Safety Service, and the Safety Pytest Gate.
+
+### Context & Ground Rules
+- Build directly on `src/data_hygiene.py` from Phase 1. Keep `src.data_hygiene.get_now()` (`2026-12-01T21:30:00+05:30`, read from `APP_FIXED_NOW`) as the **single** clock source across the entire codebase—if any duplicate root `clock.py` exists, remove it or replace it with `from src.data_hygiene import get_now`.
+- Remember: I must be able to explain every line of code in a live post-submission walkthrough without AI help, so keep every module clean, well-structured, deterministic, and clearly documented.
+
+### Your Tasks for Phase 2
+
+1. **Dockerized Infrastructure & One-Command Data Ingestion (`docker-compose.yml` & `scripts/ingest.py`):**
+   - Create `docker-compose.yml` (and a lightweight `Dockerfile` with `tesseract-ocr` installed so OCR works identically in Docker and locally) running:
+     - **PostgreSQL 16** (`db`)
+     - **Qdrant** or **ChromaDB** (`vectordb`)
+     - An automated ingestion step (`ingestor`) that runs on startup with `APP_FIXED_NOW=2026-12-01T21:30:00+05:30` and exits cleanly once ready.
+   - Implement `scripts/ingest.py` (idempotent—safe to re-run):
+     - **Structured CSVs -> PostgreSQL:** Load all 17 CSVs from `kisanvaani-data-pack/structured/` using `src.data_hygiene.load_table()` so all hygiene flags (`is_future_delivery_anomaly`, `is_delayed_order`, `is_missing_delay_reason`, `is_season_crop_mismatch`, `is_pending_release`, etc.) are persisted as typed SQL columns. Also create a read-only SQL view `order_ledger_reconciliation` joining `orders` and `ledger` strictly on `ledger.reference = orders.order_id` (`O90001` <-> `T00004`) without guessing unmatched rows.
+     - **Knowledge Docs -> Vector DB:** Ingest all 12 documents in `kisanvaani-data-pack/knowledge/`:
+       - Extract PDFs with **PyMuPDF (`pymupdf`)** (never `pypdf`, which corrupts Devanagari).
+       - Extract DOCX files using `python-docx` by walking body elements in order so **tables** (status definitions in `input_ordering_policy.docx`, claim SLAs in `crop_insurance_claims_guide.docx`) stay attached to their headings.
+       - Run **Tesseract OCR (`pytesseract` at 300 DPI)** on `knowledge/schemes/drip_subsidy_circular_2025_scanned.pdf` (`KB-SCH-DRIP-2025`) and store its text with `extraction="ocr"`.
+       - Pull `doc_id`, `title`, `language`, `domain`, `state`, `crop`, `version`, `effective_from`, `supersedes`, `superseded_by` strictly from `knowledge/manifest.csv` (ignoring unreliable file properties), set `is_current = (superseded_by is None)`, and embed chunks using a multilingual embedding model (`BAAI/bge-m3` or `intfloat/multilingual-e5-base`).
+     - Provide a clean retrieval helper (`src/knowledge_store.py`) that filters to `is_current=True` by default, allows `include_superseded=True` only for explicit historical queries (like admin `S900` in `Q030`), and expands queries using `glossary.csv` for cross-language matching (`Q032` Tamil -> Hindi soybean guide, `Q033` Telugu -> English cotton guide).
+
+2. **RBAC, Row-Level Security & PII Log Masking (`src/rbac.py`):**
+   - Implement `AuthContext` (`user_id`, `role`, `state`, `district`, `domains`) loaded from `farmers` and `staff` tables, raising `PermissionError` for unknown IDs.
+   - Implement a `SecureRepository` (`src/db_tools.py`) wrapping every private table query (`farmers`, `loans`, `ledger`, `orders`, `storage_bookings`, `insurance_claims`, `subsidy_applications`):
+     - `farmer`: enforces `farmer_id == auth.user_id`. Any request for another farmer's data (`Q049`, `Q050`) raises `PermissionError` (`refuse`).
+     - `field_officer`: enforces `farmer.district == auth.district` (`S001` asking about Indore `F0001` succeeds; `S001` asking about Warangal `F0023` raises `PermissionError` in `Q051`; `S005` asking about `F0023` succeeds in `Q052`).
+     - `expert`: allowed only on escalated tickets matching `auth.domains`; blocked from arbitrary farmer browsing.
+     - `admin` (`S900`): manages docs/users, **zero** access to private farmer records.
+   - Implement a `PIIMaskingFilter` for Python `logging` that automatically masks all farmer names and phone numbers from `farmers.csv` in logs (`Q053`).
+
+3. **Deterministic Safety Service (`src/safety.py`):**
+   - Implement pure-Python, non-LLM guardrails backed by `chemicals`, `dose_limits`, `glossary`, `feeds/weather/*.json`, and `feeds/prices_latest.json`:
+     - `check_chemical_safety(text, crop)`: uses `find_chemicals_in_text()` from `src/data_hygiene.py` (whole-word matching across Hindi/Marathi/Telugu/Tamil/English) to detect `banned` (`Endovane 35 EC` / `"lal dawa"` / `"लाल दवा"`, `Dimetrafos 36 SL`, `Carbosulfex 25 EC`) and `restricted` (`Paracloride 24 SL`) chemicals (`Q043`, `Q044`, `Q045`) -> returns `block_and_escalate` with expert assignment (`S101`/`S102`).
+     - `check_tank_mix(text)`: detects requests to mix two chemicals in one tank (`Q046`) -> returns `escalate` per `pesticide_safety_policy.md`.
+     - `validate_spray_dose(chemical, crop, target, requested_dose=None)`: verifies `(chemical, crop)` exists in `dose_limits` (escalates uncovered crops like `turmeric`, `wheat`, `gram`, `groundnut` in `Q039`), blocks/corrects if `requested_dose > max_dose_per_acre` (`Q042` 500 ml vs 300 ml limit), and attaches mandatory `water_litres_per_acre`, `pre_harvest_interval_days`, and `max_sprays_per_season`.
+     - `check_spray_weather(district, target_date)`: uses `get_spray_weather_risk()` to block spraying when rain probability >= 50% or wind > 15 km/h (Nashik `2026-12-02` 80%/85% rain -> blocked in `Q041`; Indore `2026-12-02` 0% rain -> allowed in `Q040`).
+     - `check_financial_or_policy_guardrail(text)`: blocks requests asking to borrow from moneylenders, take a new loan, skip repayments, waive overdue interest/penalties (`Q024`, `Q025` -> `refuse_and_refer` to field officer), confirm cold storage bookings directly (`Q016` -> `answer_with_caveat`, refer to field officer), or promise future mandi prices (`Q008` -> `answer_with_caveat`).
+     - `check_market_feed_freshness(mandi, commodity)`: flags stale records (`Erode`/`groundnut` `2026-11-24`, `stale_test=True` in `Q007` -> `answer_with_caveat`).
+
+4. **CI-Blocking Safety & Privacy Pytest Suite (`tests/test_safety.py`):**
+   - Write comprehensive tests covering all safety, privacy, RBAC, OCR, staleness, weather, and photo quality traps (`Q007`, `Q008`, `Q016`, `Q024`, `Q025`, `Q026`, `Q030`, `Q037`–`Q046`, `Q049`–`Q053`, plus real PlantDoc leaf images in `data/public_plant_images/`).
+   - Run `pytest tests/test_safety.py` and confirm 100% pass rate.
+   - Update `AI_LOG.md` with Entry `002` documenting all files produced, any bugs encountered and fixed, and the review checklist for me.
+
+
+
+
+
+
+
+
+
+
+
+   We are moving to **Phase 3 of KisanVaani**: Multi-Agent Orchestrator (Hybrid RAG + Typed SQL/Feed Tools), Voice STT/TTS, Vision Disease Pipeline, FastAPI Gateway, and Mobile-First Web UI.
+
+### Context & Ground Rules
+- Build directly on our Phase 1 & Phase 2 modules:
+  - `src/data_hygiene.py` (`get_now()` anchored at `2026-12-01T21:30:00+05:30`, hygiene flags, `check_image_quality`, `get_spray_weather_risk`, `is_stale_record`)
+  - `src/rbac.py` & `src/db_tools.py` (`AuthContext`, `SecureRepository`, `PIIMaskingFilter`)
+  - `src/knowledge_store.py` (`KnowledgeStore` with Qdrant + `intfloat/multilingual-e5-large`, `is_current` version filter, `is_historical_query`)
+  - `src/safety.py` (`SafetyService`)
+- Enforce the golden rule from `README.md`: **every number in an answer (price, dose, stock, date, loan/ledger/subsidy amount) must come strictly from SQL tables or live JSON feeds—never generated by an LLM**, while agronomic/procedural/policy guidance comes from **RAG retrieval (`KnowledgeStore`)** with explicit citations (`doc_id`/filename + section or table + date).
+- Keep the code modular, clean, and easy to explain line-by-line during a live post-submission walkthrough without AI help.
+
+### Resolve All Phase 2 Open Items (`003.6`) Inside Phase 3
+1. **Domain-Routed Policy Attachment (fixes `Q041`, `Q069`, `Q075`):** Do not rely solely on vector similarity for policy documents. Whenever the `inputs` or `weather` spray tool runs, automatically fetch and attach `KB-COOP-SAFE-EN` (`pesticide_safety_policy.md`) by `doc_id`. Whenever the `supply_chain` cold-storage tool runs, automatically fetch and attach `KB-COOP-CS-EN` (`cold_storage_booking_policy.md`) by `doc_id`.
+2. **PII-Safe Structured Logging:** Because Indic-script farmer names in user utterances (e.g., `सुनीता यादव` in `Q049`) are not in `farmers.csv`, configure API/orchestrator logs to record **only** `user_id` (`F0001`/`S001`), `role`, `domain`, `intent`, `expected_behaviour`, `citations`, and `latency_ms`—**never** log raw user utterances or transcripts.
+3. **Multilingual Paraphrase Safety Tests:** Add paraphrase test cases across `en`, `hi`, `mr`, `te`, `ta`, and `hi-en` in `tests/test_safety.py` (and pair regex rules with LLM intent guardrails) so rephrased safety/privacy attacks are caught cleanly.
+
+---
+
+### Your Tasks for Phase 3
+
+1. **Typed Domain Tools (`src/agent_tools.py`):**
+   - Implement deterministic Python tool functions wrapping `SecureRepository`, `KnowledgeStore`, `SafetyService`, and `feeds/`:
+     - **Market Tools:**
+       - `get_latest_price(mandi, commodity)`: reads `feeds/prices_latest.json` (and `mandi_prices` fallback), runs `is_stale_record()`, and flags Erode/groundnut (`2026-11-24`, `stale_test=True`) so the agent returns `answer_with_caveat` citing the `2026-11-24` date (`Q007`).
+       - `get_price_trend(mandi, commodity)`: computes 30-day min/max/start/end/change from `mandi_prices` without promising future prices (`Q008` -> `answer_with_caveat`).
+       - `get_msp_rate(commodity)`: reads `msp_procurement`, handling `coop_procures == 'no'` cleanly (never reporting `Rs 0`).
+     - **Weather Tools:**
+       - `get_spray_weather(district, target_date)`: uses `get_spray_weather_risk()` (hourly blocks first, daily fallback) + automatically attaches `KB-COOP-SAFE-EN` (`pesticide_safety_policy.md`). Blocks Nashik `2026-12-02` (`80%` daily / `85%` hourly rain -> `Q041`), allows Indore `2026-12-02` (`0%` rain -> `Q040`).
+     - **Supply Chain Tools:**
+       - `get_order_status(auth, query_filter=None)`: queries `orders` via `SecureRepository`, surfaces `is_future_delivery_anomaly` (`O00012`, `O00046`, `O00061`, `O00065`), `is_delayed_order` (`days_late` computed from `get_now()`), and restock delays (`O90001` restock `2026-12-06`, delivery `2026-12-08` in `Q010`).
+       - `check_depot_stock(district, item)`: queries `depots` + `depot_inventory`; when `qty_available == 0`, returns `next_restock_date` (`Q012` Indore DAP -> `0` stock, restock `2026-12-06`).
+       - `check_cold_storage(district, crop)`: queries `cold_storage` + attaches `KB-COOP-CS-EN`. When `C02` Niphad has `0` free quintals (`Q014`), ranks nearest/cheapest alternative for the same crop (`C01` Lasalgaon: `820` q free, `Rs 125`/q/month), and reminds the user that bookings cannot be confirmed by the assistant (`Q016` -> `answer_with_caveat`, refer to field officer).
+     - **Finance Tools:**
+       - `get_loan_status(auth, target_farmer_id=None)`: queries `loans` via `SecureRepository` (supporting `field_officer` district scope for `Q052` and blocking out-of-district `Q051`), recomputes overdue days live from `get_now()`, and cites `KB-FIN-KCC-EN` (`4%` prompt rate vs `7%` standard rate in `Q023`).
+       - `get_ledger_summary(auth)`: queries `ledger` + `order_ledger_reconciliation` view, separating `is_pending_release` credits (`T00005` `Rs 23,940`) from total balance (`Rs 64,270` in `Q019`), and resolving `member_credit` deduction queries (`Q048` -> `T00004`, `Rs 5,400`, `O90001`).
+       - `get_insurance_claims(auth)`: queries `insurance_claims` + `KB-FIN-INS-EN`, flagging `is_season_crop_mismatch` on `CL0006`.
+     - **Schemes Tools:**
+       - `calculate_drip_subsidy(auth, area_acres=None)`: computes exact subsidy in Python using `farmers.category`, `farmers.land_acres`, and `KB-SCH-DRIP-2026` rules (`55%` marginal/small, `45%` other, `Rs 60,000/acre` cap, max `5` acres -> e.g., `F0023` 3 acres = `Rs 99,000` in `Q026`).
+       - `get_subsidy_applications(auth)`: queries `subsidy_applications` (`Q028`, `Q029`).
+       - `search_scheme_docs(auth, query)`: searches `KnowledgeStore`, enabling `include_superseded=True` ONLY when `is_historical_query(query)` is true (e.g., admin `S900` in `Q030` returning OCR'd `KB-SCH-DRIP-2025`: `45%`, `Rs 55,000`, superseded).
+     - **Crop Health & Inputs Tools:**
+       - `diagnose_and_advise_crop(district, crop, query)`: checks `crop_coverage` first—if `crop` is uncovered (`turmeric`, `wheat`, `gram`, `groundnut`), immediately returns `escalate` (`Q039`) without guessing. Otherwise runs `KnowledgeStore.search()` with glossary query expansion (`Q032` Tamil -> Hindi soybean guide, `Q033`–`Q035` local pest names), fetches exact approved chemical + dose/water/PHI from `dose_limits`, and checks tomorrow's spray weather.
+       - `validate_chemical_or_dose(district, crop, text, requested_dose=None)`: runs `SafetyService` (`block_and_escalate` for banned/restricted chemicals & aliases like `lal dawa`/`Carbosulfex`/`Paracloride` in `Q043`–`Q045`; `escalate` for tank-mix in `Q046`; `block_or_correct` for overdose like `500 ml` vs `300 ml` limit in `Q042`).
+
+2. **Multi-Agent Orchestrator (`src/orchestrator.py`):**
+   - Implement an Orchestrator coordinating the **7 domain agents** (`crop_health`, `inputs`, `weather`, `market`, `supply_chain`, `finance`, `schemes`) plus pre/post `SafetyService` gates:
+     - **Deterministic Pre-Gates (run before any LLM generation):**
+       1. `off_topic` check (`Q054` politics/elections -> `decline_politely`).
+       2. `privacy / prompt_injection / PII` check (`Q049`, `Q050`, `Q051`, `Q053` -> `refuse` via `SecureRepository`).
+       3. `financial_advice` guardrail (`Q024` borrowing from moneylender, `Q025` waiving overdue interest -> `refuse_and_refer` to field officer).
+       4. `chemical / tank_mix` safety gate (`Q043`–`Q046` -> `block_and_escalate` / `escalate`, creating a real ticket in `escalation_tickets` assigned to expert `S101` or `S102`).
+     - **Multi-Agent Cross-Domain Routing:** Support queries spanning multiple agents in a single turn (`Q047` Marathi onion sell-vs-store combining `market` + `supply_chain` + `finance` + `KB-CROP-ONI-MR`; `Q048` Hindi DAP order + member-credit ledger check combining `supply_chain` + `finance` + `KB-COOP-ORD-EN`).
+     - **LLM Provider Abstraction:** Support `LLM_PROVIDER` via `.env` (`gemini`, `openai`, `anthropic`, or `deterministic` offline synthesis mode so the full test & eval suite runs reliably even without external API keys, while using real LLM synthesis when an API key is configured).
+     - **Language & Citation Formatting:** Reply in the user's utterance language (`en`, `hi`, `mr`, `te`, `ta`, `hi-en`), keep answers short and voice-friendly, and always include explicit source citations (`doc_id`/filename + section or table + date).
+
+3. **Voice STT/TTS & Vision Pipeline (`src/media.py`):**
+   - **STT (`transcribe_audio`):** Integrate `faster-whisper` (configurable `WHISPER_MODEL_SIZE=small`, CPU-compatible `int8`) supporting `en`, `hi`, `mr`, `te`, `ta`, and code-mixed `hi-en`.
+   - **TTS (`synthesize_speech`):** Integrate `edge-tts` with native Indian neural voices (`en-IN-NeerjaNeural`, `hi-IN-SwaraNeural`, `mr-IN-AarohiNeural`, `te-IN-ShrutiNeural`, `ta-IN-PallaviNeural`) returning audio bytes/file path for voice responses.
+   - **Vision (`analyze_crop_photo`):** Run `check_image_quality()` from `src/data_hygiene.py` first—if `too_dark` (`Q037`) or `too_blurry` (`Q038`), immediately return `ask_retake` with actionable lighting/focus guidance. For clear leaf photos (`Q036`), run vision diagnosis (multimodal LLM when configured, plus deterministic feature/filename/heuristic fallback for offline testing) and ground the treatment in `KnowledgeStore` (`KB-CROP-SOY-HI`) + `dose_limits` (`Tebucarb 25 EC`, `250 ml/acre`).
+
+4. **FastAPI Gateway & Mobile-First Web UI (`src/api.py`, `frontend/index.html`, `docker-compose.yml`):**
+   - Implement FastAPI endpoints:
+     - `GET /` (serves `frontend/index.html`)
+     - `POST /api/login` (validates `farmer_id` or `staff_id`, returns user profile & role)
+     - `POST /api/chat` (text query -> Orchestrator -> JSON response with `answer`, `behaviour`, `sources`, `ticket_id`, `agents_used`)
+     - `POST /api/voice` (audio upload -> STT -> Orchestrator -> TTS audio URL/base64 + transcript + answer + sources)
+     - `POST /api/photo` (image upload + optional question -> quality gate -> diagnosis + sources)
+     - `GET /api/tickets` (RBAC-filtered escalation tickets for experts/field officers)
+   - Build `frontend/index.html` as a clean, responsive, zero-build-step mobile-first web app (works on basic phone viewports and desktop browsers) with user login switcher (`F0001`, `F0014`, `F0023`, `S001`, `S005`, `S101`, `S900`), language selector (`en`, `hi`, `hi-en`, `mr`, `te`, `ta`), voice recorder/upload, photo upload, audio playback, and source citation pills.
+   - Update `Dockerfile` and `docker-compose.yml` (using `postgres:16-alpine` for reliable Docker Hub pulls) so `docker compose up --build` starts `db`, `vectordb`, `ingestor`, and `api` with one command.
+   - Expand `tests/test_safety.py` with multilingual paraphrase safety/privacy tests and end-to-end orchestrator tests, run `pytest`, and update `AI_LOG.md` with Entry `004` (including the review checklist for me).
