@@ -1,0 +1,7 @@
+# Phase 1: data audit + data_hygiene (versions as verified on 2026-12-04)
+pandas==3.0.6
+numpy==2.5.4
+opencv-python==4.10.0.84   # photo quality gate (brightness, Laplacian sharpness)
+pymupdf==2.2               # PDF text extraction; handles Devanagari correctly
+pypdf==7.2.0               # used by the audit only, to show it corrupts Devanagari
+python-docx==1.2.0         # DOCX paragraphs + tables

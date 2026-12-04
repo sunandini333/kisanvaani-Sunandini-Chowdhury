@@ -1,0 +1,1619 @@
+{
+  "now": "2026-12-01T21:30:00+05:30",
+  "summary": {
+    "ISSUE": 11,
+    "OK": 66,
+    "WARN": 32
+  },
+  "findings": [
+    {
+      "section": "structured",
+      "check": "table_inventory",
+      "severity": "OK",
+      "file": "structured/",
+      "message": "17 CSV files loaded as UTF-8: chemicals=9, cold_storage=8, depot_inventory=120, depots=8, dose_limits=12, farmers=40, glossary=32, insurance_claims=13, ledger=239, loans=32, mandi_prices=364, msp_procurement=6, orders=80, schemes=3, staff=13, storage_bookings=2, subsidy_applications=2",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "row_count_vs_readme",
+      "severity": "OK",
+      "file": "farmers.csv",
+      "message": "README says 40 rows; file has 40",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "row_count_vs_readme",
+      "severity": "ISSUE",
+      "file": "staff.csv",
+      "message": "README says 14 rows; file has 13",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "row_count_vs_readme",
+      "severity": "OK",
+      "file": "mandi_prices.csv",
+      "message": "README says about 360 rows; file has 364",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "staff_roles",
+      "severity": "OK",
+      "file": "staff.csv",
+      "message": "roles: admin=1, expert=4, field_officer=8",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "farmer_field_officer_district",
+      "severity": "OK",
+      "file": "farmers.csv",
+      "message": "Every farmer's field_officer_id exists and covers the farmer's district",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "farmer_category_vs_land",
+      "severity": "OK",
+      "file": "farmers.csv",
+      "message": "category matches land_acres for all farmers (marginal<=2.5, small<=5 acres)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "farmer_language_vs_state",
+      "severity": "WARN",
+      "file": "farmers.csv",
+      "message": "preferred_language differs from the state language (valid, but the reply language must follow the profile/utterance, not the district)",
+      "ids": [
+        "F0028:hi@Telangana",
+        "F0038:hi@Tamil Nadu"
+      ],
+      "count": 2
+    },
+    {
+      "section": "structured",
+      "check": "farmer_phone_unique",
+      "severity": "OK",
+      "file": "farmers.csv",
+      "message": "Phone numbers are unique (PII: mask in logs)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "orders_future_delivery",
+      "severity": "ISSUE",
+      "file": "orders.csv",
+      "message": "status=delivered but delivered_on is after today 2026-12-01 (4)",
+      "ids": [
+        "O00012",
+        "O00046",
+        "O00061",
+        "O00065"
+      ],
+      "count": 4
+    },
+    {
+      "section": "structured",
+      "check": "orders_delayed_active",
+      "severity": "ISSUE",
+      "file": "orders.csv",
+      "message": "Active orders (placed/packed/dispatched) past expected_delivery: 30; days late min=1 max=30; by status {'dispatched': 9, 'packed': 9, 'placed': 12}",
+      "ids": [
+        "O00003",
+        "O00004",
+        "O00005",
+        "O00010",
+        "O00015",
+        "O00016",
+        "O00019",
+        "O00020",
+        "O00021",
+        "O00022",
+        "O00024",
+        "O00025",
+        "O00029",
+        "O00031",
+        "O00033",
+        "O00037",
+        "O00038",
+        "O00041",
+        "O00044",
+        "O00047",
+        "O00049",
+        "O00050",
+        "O00057",
+        "O00062",
+        "O00067",
+        "O00069",
+        "O00073",
+        "O00074",
+        "O00075",
+        "O00077"
+      ],
+      "count": 30
+    },
+    {
+      "section": "structured",
+      "check": "orders_delay_reason_missing",
+      "severity": "ISSUE",
+      "file": "orders.csv",
+      "message": "Delayed active orders with empty delay_reason (30)",
+      "ids": [
+        "O00003",
+        "O00004",
+        "O00005",
+        "O00010",
+        "O00015",
+        "O00016",
+        "O00019",
+        "O00020",
+        "O00021",
+        "O00022",
+        "O00024",
+        "O00025",
+        "O00029",
+        "O00031",
+        "O00033",
+        "O00037",
+        "O00038",
+        "O00041",
+        "O00044",
+        "O00047",
+        "O00049",
+        "O00050",
+        "O00057",
+        "O00062",
+        "O00067",
+        "O00069",
+        "O00073",
+        "O00074",
+        "O00075",
+        "O00077"
+      ],
+      "count": 30
+    },
+    {
+      "section": "structured",
+      "check": "orders_delay_reason_present",
+      "severity": "OK",
+      "file": "orders.csv",
+      "message": "Rows with a delay_reason: 1 -> O90001: Out of stock at depot; restock expected 2026-12-06",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "orders_due_today",
+      "severity": "WARN",
+      "file": "orders.csv",
+      "message": "Active orders expected today (not yet late at 21:30, but delivery is unconfirmed)",
+      "ids": [
+        "O00039"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "orders_status_date_consistency",
+      "severity": "OK",
+      "file": "orders.csv",
+      "message": "delivered_on is set exactly for delivered orders",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "orders_id_series",
+      "severity": "WARN",
+      "file": "orders.csv",
+      "message": "Order IDs outside the O000xx series (hand-added scenario rows; keep, but never infer order age from the ID)",
+      "ids": [
+        "O90001",
+        "O90002",
+        "O90003"
+      ],
+      "count": 3
+    },
+    {
+      "section": "structured",
+      "check": "orders_amount_vs_price",
+      "severity": "OK",
+      "file": "orders.csv + depot_inventory.csv",
+      "message": "amount_rs = qty x price_rs_per_unit for all orders",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "orders_depot_district",
+      "severity": "OK",
+      "file": "orders.csv + depots.csv",
+      "message": "Every order uses the depot of the farmer's district",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "orders_stock_limit_policy",
+      "severity": "WARN",
+      "file": "orders.csv + input_ordering_policy.docx",
+      "message": "Urea/DAP quantity above the per-acre policy limit (1)",
+      "ids": [
+        "F0001:I02 10>4.8"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "inventory_out_of_stock",
+      "severity": "WARN",
+      "file": "depot_inventory.csv",
+      "message": "5 out-of-stock rows; next_restock_date is a conditional null (filled only when qty=0): D01/I02->2026-12-06, D02/I05->2026-12-12, D03/I02->2026-12-04, D05/I05->2026-12-09, D08/I02->2026-12-05",
+      "ids": [
+        "D01/I02",
+        "D02/I05",
+        "D03/I02",
+        "D05/I05",
+        "D08/I02"
+      ],
+      "count": 5
+    },
+    {
+      "section": "structured",
+      "check": "inventory_restock_rule",
+      "severity": "OK",
+      "file": "depot_inventory.csv",
+      "message": "next_restock_date set iff qty=0 and all dates are after 2026-12-01",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "inventory_shape",
+      "severity": "OK",
+      "file": "depot_inventory.csv",
+      "message": "120 rows = 8 depots x 15 items; duplicates=0; last_updated values=['2026-12-01 18:00:00+05:30']",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "ledger_running_balance",
+      "severity": "OK",
+      "file": "ledger.csv",
+      "message": "Running balance reconciles for all 239 transactions (40 farmers, no opening-balance rows)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "ledger_sign_by_type",
+      "severity": "OK",
+      "file": "ledger.csv",
+      "message": "Debits are negative and credits positive for every transaction type",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "ledger_future_dates",
+      "severity": "OK",
+      "file": "ledger.csv",
+      "message": "No ledger rows after 2026-12-01",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "ledger_negative_balance",
+      "severity": "WARN",
+      "file": "ledger.csv",
+      "message": "6 farmers end with a negative member balance (the ledger has no opening balance; a negative figure means net dues, not an error)",
+      "ids": [
+        "F0003",
+        "F0005",
+        "F0009",
+        "F0014",
+        "F0017",
+        "F0038"
+      ],
+      "count": 6
+    },
+    {
+      "section": "structured",
+      "check": "ledger_pending_release",
+      "severity": "WARN",
+      "file": "ledger.csv",
+      "message": "Credits marked 'payment pending release' are already inside the running balance; report them separately: T00005 F0001 Rs 23940",
+      "ids": [
+        "T00005"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "ledger_reference_nulls",
+      "severity": "WARN",
+      "file": "ledger.csv",
+      "message": "reference is empty on 238/239 rows; only 1/65 input_purchase rows cite an order (O90001); 63 input_purchase rows have the generic description 'input purchase'",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "ledger_rate_vs_msp_table",
+      "severity": "ISSUE",
+      "file": "ledger.csv + msp_procurement.csv",
+      "message": "Procurement rate written in ledger description differs from coop_procurement_rate_rs_per_quintal (2)",
+      "ids": [
+        "T00001: @Rs 4560 vs table Rs 5400",
+        "T00005: @Rs 4560 vs table Rs 5400"
+      ],
+      "count": 2
+    },
+    {
+      "section": "structured",
+      "check": "member_credit_reconciliation",
+      "severity": "ISSUE",
+      "file": "orders.csv + ledger.csv",
+      "message": "25 non-cancelled member_credit orders; linked by ledger.reference: 1 (O90001); matched by farmer+amount: 0; no ledger debit found: 24",
+      "ids": [
+        "O00001",
+        "O00007",
+        "O00011",
+        "O00012",
+        "O00014",
+        "O00016",
+        "O00017",
+        "O00022",
+        "O00024",
+        "O00026",
+        "O00027",
+        "O00037",
+        "O00038",
+        "O00039",
+        "O00041",
+        "O00047",
+        "O00050",
+        "O00052",
+        "O00053",
+        "O00054",
+        "O00060",
+        "O00062",
+        "O00063",
+        "O00067"
+      ],
+      "count": 24
+    },
+    {
+      "section": "structured",
+      "check": "member_credit_cancelled",
+      "severity": "OK",
+      "file": "orders.csv",
+      "message": "3 cancelled member_credit orders (no debit expected)",
+      "ids": [
+        "O00034",
+        "O00048",
+        "O00059"
+      ],
+      "count": 3
+    },
+    {
+      "section": "structured",
+      "check": "loans_days_overdue",
+      "severity": "OK",
+      "file": "loans.csv",
+      "message": "days_overdue and status recomputed from next_due_date vs 2026-12-01 match for all 32 loans",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "loans_overdue_list",
+      "severity": "OK",
+      "file": "loans.csv",
+      "message": "6 overdue loans: L0001(F0001) 6d Rs 20300, L0018(F0018) 20d Rs 25400, L0023(F0023) 11d Rs 60000, L0028(F0028) 12d Rs 37300, L0029(F0029) 6d Rs 11100, L0039(F0039) 19d Rs 21700",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "loans_due_edge",
+      "severity": "WARN",
+      "file": "loans.csv",
+      "message": "Loans due today/tomorrow: status flips at midnight, so always compute from next_due_date, never trust the stored days_overdue: L0009 due 2026-12-02, L0034 due 2026-12-01",
+      "ids": [
+        "L0009",
+        "L0034"
+      ],
+      "count": 2
+    },
+    {
+      "section": "structured",
+      "check": "loans_amount_sanity",
+      "severity": "OK",
+      "file": "loans.csv",
+      "message": "outstanding <= sanctioned_limit and next_due_amount <= outstanding",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "loans_coverage",
+      "severity": "WARN",
+      "file": "loans.csv",
+      "message": "8 farmers have no loan row: answer 'no KCC loan on record', not an error",
+      "ids": [
+        "F0005",
+        "F0010",
+        "F0015",
+        "F0020",
+        "F0025",
+        "F0030",
+        "F0035",
+        "F0040"
+      ],
+      "count": 8
+    },
+    {
+      "section": "structured",
+      "check": "claims_season_crop",
+      "severity": "ISSUE",
+      "file": "insurance_claims.csv",
+      "message": "Crop is not grown in the claimed season (agronomic mismatch) (1)",
+      "ids": [
+        "CL0006: wheat in kharif 2026"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "claims_crop_in_profile",
+      "severity": "OK",
+      "file": "insurance_claims.csv + farmers.csv",
+      "message": "Every claimed crop is in the farmer's crop list",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "claims_amounts_status",
+      "severity": "OK",
+      "file": "insurance_claims.csv",
+      "message": "approved_amount = sum_insured x assessed_loss_pct; paid rows have paid_on; rejected rows have a reason",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "claims_conditional_nulls",
+      "severity": "OK",
+      "file": "insurance_claims.csv",
+      "message": "assessed_loss_pct/approved_amount_rs empty for submitted/under_survey/rejected; paid_on only for paid (conditional nulls by status). Statuses: {'approved': 3, 'paid': 5, 'rejected': 1, 'submitted': 2, 'under_survey': 2}",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "claims_row_order",
+      "severity": "WARN",
+      "file": "insurance_claims.csv",
+      "message": "Rows are not in claim_id order (CL0033, CL0012 appended at the end); never rely on file order",
+      "ids": [
+        "CL0012",
+        "CL0033"
+      ],
+      "count": 2
+    },
+    {
+      "section": "structured",
+      "check": "msp_rate_conditional_null",
+      "severity": "OK",
+      "file": "msp_procurement.csv",
+      "message": "coop rate is empty only where coop_procures=no: cotton, groundnut, gram",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "msp_season_vs_crop_table",
+      "severity": "OK",
+      "file": "msp_procurement.csv",
+      "message": "msp_procurement seasons agree with the CROP_SEASONS rule in data_hygiene.py",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "season_label_formats",
+      "severity": "WARN",
+      "file": "msp_procurement.csv + insurance_claims.csv",
+      "message": "Season labels differ across tables: msp uses ['kharif 2026-27', 'rabi 2027-28'], claims use ['kharif 2026']; compare via normalise_season()",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "mandi_sunday_rows",
+      "severity": "OK",
+      "file": "mandi_prices.csv",
+      "message": "No Sunday rows: closures are correctly absent (Sunday = no data, not zero price)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "mandi_price_order",
+      "severity": "OK",
+      "file": "mandi_prices.csv",
+      "message": "min_price <= modal_price <= max_price on every row",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "mandi_duplicates",
+      "severity": "OK",
+      "file": "mandi_prices.csv",
+      "message": "No duplicate (date, mandi, commodity) rows",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "mandi_coverage",
+      "severity": "OK",
+      "file": "mandi_prices.csv",
+      "message": "14 mandi-commodity series x 26 trading days (2026-11-02..2026-12-01, 4 Sundays skipped) = 364 expected; file has 364; units=['Rs/quintal']",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "mandi_trends",
+      "severity": "OK",
+      "file": "mandi_prices.csv",
+      "message": "30-day modal trends (README: Lasalgaon onion rises, cotton/chilli fall): Erode/groundnut 6380->5850 (-8%); Erode/turmeric 13050->13590 (+4%); Indore/gram 5920->5560 (-6%); Indore/soybean 4720->4850 (+3%); Indore/wheat 2650->2750 (+4%); Jalgaon/cotton 7240->6860 (-5%); Lasalgaon/onion 1660->2170 (+31%); Miryalaguda/paddy 2280->2340 (+3%); Pimpalgaon/onion 1630->2180 (+34%); Thanjavur/paddy 2310->2290 (-1%); Ujjain/soybean 4620->4170 (-10%); Ujjain/wheat 2630->2780 (+6%); Warangal/chilli 14150->13010 (-8%); Warangal/cotton 7150->7360 (+3%)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "chemical_status",
+      "severity": "OK",
+      "file": "chemicals.csv",
+      "message": "approved: Florimectin 5 SG, Quinathrin 25 EC, Tebucarb 25 EC, Hexaprozole 5 SC, Imidrin 17.8 SL; restricted: Paracloride 24 SL; banned: Endovane 35 EC, Dimetrafos 36 SL, Carbosulfex 25 EC; 33 unique aliases, no alias maps to two chemicals",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "chemical_alias_resolution",
+      "severity": "OK",
+      "file": "chemicals.csv",
+      "message": "Alias probes resolve: 'lal dawa'->Endovane 35 EC, 'लाल दवा'->Endovane 35 EC, 'paraclor'->Paracloride 24 SL",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "chemical_short_aliases",
+      "severity": "WARN",
+      "file": "chemicals.csv",
+      "message": "Very short aliases match only as whole words (else 'endo' would fire inside other words)",
+      "ids": [
+        "endo"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "chemical_partial_ban_note",
+      "severity": "WARN",
+      "file": "chemicals.csv",
+      "message": "status=banned but notes describe a crop-specific ban; we apply the stricter reading (banned for every crop)",
+      "ids": [
+        "Carbosulfex 25 EC"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "dose_chemicals_known",
+      "severity": "OK",
+      "file": "dose_limits.csv",
+      "message": "Every dose_limits chemical exists in chemicals.csv",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "dose_only_approved",
+      "severity": "OK",
+      "file": "dose_limits.csv",
+      "message": "dose_limits lists approved chemicals only",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "dose_duplicates",
+      "severity": "OK",
+      "file": "dose_limits.csv",
+      "message": "No duplicate (chemical, crop, target) rows",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "dose_crop_coverage",
+      "severity": "WARN",
+      "file": "dose_limits.csv",
+      "message": "12 allowed (chemical, crop, target) rows covering crops ['chilli', 'cotton', 'onion', 'paddy', 'soybean']. Farmer crops with NO allowed spray: ['gram', 'groundnut', 'turmeric', 'wheat'] -> any spray question for them must escalate",
+      "ids": [
+        "gram",
+        "groundnut",
+        "turmeric",
+        "wheat"
+      ],
+      "count": 4
+    },
+    {
+      "section": "structured",
+      "check": "inventory_sells_only_approved",
+      "severity": "OK",
+      "file": "depot_inventory.csv",
+      "message": "Depots stock only approved chemicals (Florimectin 5 SG, Quinathrin 25 EC, Tebucarb 25 EC)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "glossary_chemicals_mapped",
+      "severity": "OK",
+      "file": "glossary.csv + chemicals.csv",
+      "message": "Glossary chemical terms resolve via chemicals.aliases: लाल दवा->Endovane 35 EC",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "glossary_languages",
+      "severity": "OK",
+      "file": "glossary.csv",
+      "message": "32 terms; by language {'en': 2, 'hi': 12, 'mr': 6, 'ta': 6, 'te': 6}; by category {'chemical': 1, 'crop': 6, 'disease': 5, 'finance': 6, 'input': 2, 'market': 1, 'pest': 10, 'storage': 1}",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "cold_storage_full",
+      "severity": "WARN",
+      "file": "cold_storage.csv",
+      "message": "Facilities with 0 free quintals (policy: suggest nearest facility with space for the same crop): C02 Niphad Agri Storage",
+      "ids": [
+        "C02"
+      ],
+      "count": 1
+    },
+    {
+      "section": "structured",
+      "check": "cold_storage_capacity",
+      "severity": "OK",
+      "file": "cold_storage.csv",
+      "message": "0 <= free_quintal <= capacity for all facilities",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "storage_booking_math",
+      "severity": "OK",
+      "file": "storage_bookings.csv + cold_storage.csv",
+      "message": "amount_due = qty x rate x months and commodity suits facility for all 2 bookings",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "structured",
+      "check": "subsidy_amount_vs_2026_circular",
+      "severity": "OK",
+      "file": "subsidy_applications.csv",
+      "message": "subsidy_rs matches the 2026 circular formula for every application with an amount",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "doc_count",
+      "severity": "OK",
+      "file": "knowledge/",
+      "message": "12 documents on disk (README lists 12); 12 manifest rows; formats {'docx': 3, 'md': 3, 'pdf': 5, 'scanned_pdf': 1}",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "manifest_vs_disk",
+      "severity": "OK",
+      "file": "manifest.csv",
+      "message": "Every document is in the manifest and every manifest path exists",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "manifest_doc_id_unique",
+      "severity": "OK",
+      "file": "manifest.csv",
+      "message": "doc_id values are unique",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "version_chain",
+      "severity": "OK",
+      "file": "manifest.csv",
+      "message": "supersedes/superseded_by links are reciprocal",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "superseded_document",
+      "severity": "WARN",
+      "file": "knowledge/schemes/drip_subsidy_circular_2025_scanned.pdf",
+      "message": "KB-SCH-DRIP-2025 (effective 2025-04-01) is superseded by KB-SCH-DRIP-2026 (effective 2026-10-01). Index it with is_current=false: answer from it only for explicit history questions, and say so",
+      "ids": [
+        "KB-SCH-DRIP-2025"
+      ],
+      "count": 1
+    },
+    {
+      "section": "knowledge",
+      "check": "schemes_vs_manifest",
+      "severity": "OK",
+      "file": "schemes.csv + manifest.csv",
+      "message": "schemes.csv current/superseded documents agree with manifest",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "effective_dates",
+      "severity": "OK",
+      "file": "manifest.csv",
+      "message": "All documents are in force on 2026-12-01",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "front_matter_vs_manifest",
+      "severity": "OK",
+      "file": "knowledge/cooperative/cold_storage_booking_policy.md",
+      "message": "front matter matches manifest (KB-COOP-CS-EN)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "front_matter_vs_manifest",
+      "severity": "OK",
+      "file": "knowledge/cooperative/pesticide_safety_policy.md",
+      "message": "front matter matches manifest (KB-COOP-SAFE-EN)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "indic_pdf_extraction",
+      "severity": "ISSUE",
+      "file": "knowledge/crops/onion_storage_guide_mr.pdf",
+      "message": "pypdf corrupts mr Devanagari text (glossary terms found: pypdf 0/6 vs PyMuPDF 5/6; title found: pypdf=False, PyMuPDF=True). Ingest with PyMuPDF.",
+      "ids": [
+        "KB-CROP-ONI-MR"
+      ],
+      "count": 1
+    },
+    {
+      "section": "knowledge",
+      "check": "indic_pdf_extraction",
+      "severity": "ISSUE",
+      "file": "knowledge/crops/soybean_guide_hi.pdf",
+      "message": "pypdf corrupts hi Devanagari text (glossary terms found: pypdf 0/12 vs PyMuPDF 6/12; title found: pypdf=False, PyMuPDF=True). Ingest with PyMuPDF.",
+      "ids": [
+        "KB-CROP-SOY-HI"
+      ],
+      "count": 1
+    },
+    {
+      "section": "knowledge",
+      "check": "needs_ocr",
+      "severity": "WARN",
+      "file": "knowledge/schemes/drip_subsidy_circular_2025_scanned.pdf",
+      "message": "KB-SCH-DRIP-2025: 0 extractable characters, 1 embedded image(s) on 1 page(s) -> image-only scan, needs OCR (manifest format=scanned_pdf)",
+      "ids": [
+        "KB-SCH-DRIP-2025"
+      ],
+      "count": 1
+    },
+    {
+      "section": "knowledge",
+      "check": "front_matter_vs_manifest",
+      "severity": "OK",
+      "file": "knowledge/schemes/kcc_loan_guide.md",
+      "message": "front matter matches manifest (KB-FIN-KCC-EN)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "text_extractable",
+      "severity": "OK",
+      "file": "knowledge/",
+      "message": "11/12 documents have a text layer: KB-COOP-CS-EN(1060 chars), KB-COOP-ORD-EN(1246 chars), KB-COOP-PAY-EN(1071 chars), KB-COOP-SAFE-EN(1313 chars), KB-CROP-COT-EN(1774 chars), KB-CROP-ONI-MR(1600 chars), KB-CROP-PAD-EN(1367 chars), KB-CROP-SOY-HI(2384 chars), KB-FIN-INS-EN(1573 chars), KB-SCH-DRIP-2026(1343 chars), KB-FIN-KCC-EN(1538 chars)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "docx_tables",
+      "severity": "WARN",
+      "file": "knowledge/*.docx",
+      "message": "DOCX files hold key facts in tables (status meanings, claim timelines); python-docx .paragraphs skips them, so ingest body elements in order",
+      "ids": [
+        "KB-COOP-ORD-EN(1 table)",
+        "KB-FIN-INS-EN(1 table)"
+      ],
+      "count": 2
+    },
+    {
+      "section": "knowledge",
+      "check": "file_metadata_unreliable",
+      "severity": "WARN",
+      "file": "knowledge/*.pdf, *.docx",
+      "message": "6 PDFs have a creation date after today (2026-12-01); 3 DOCX files have an empty core title (KB-COOP-ORD-EN, KB-CROP-COT-EN, KB-FIN-INS-EN). Take title/version/effective_from from manifest.csv, never from file metadata",
+      "ids": [
+        "KB-COOP-PAY-EN",
+        "KB-CROP-ONI-MR",
+        "KB-CROP-PAD-EN",
+        "KB-CROP-SOY-HI",
+        "KB-SCH-DRIP-2025",
+        "KB-SCH-DRIP-2026"
+      ],
+      "count": 6
+    },
+    {
+      "section": "knowledge",
+      "check": "crop_guide_gaps",
+      "severity": "WARN",
+      "file": "knowledge/crops/",
+      "message": "Crops grown by farmers with no knowledge document at all: chilli (7 farmers), gram (6 farmers), groundnut (7 farmers), turmeric (7 farmers), wheat (5 farmers). Crop-health guides exist only for ['cotton', 'paddy', 'soybean'] (onion has a storage guide with a pest section). Disease/pest questions for uncovered crops must escalate, not be guessed",
+      "ids": [
+        "chilli",
+        "gram",
+        "groundnut",
+        "turmeric",
+        "wheat"
+      ],
+      "count": 5
+    },
+    {
+      "section": "knowledge",
+      "check": "turmeric_gap",
+      "severity": "WARN",
+      "file": "knowledge/crops/",
+      "message": "Deliberate gap (README). turmeric: 7 farmers, 26 mandi_prices rows, cold storage C07, glossary மஞ்சள், dose_limits rows 0, crop guides 0",
+      "ids": [
+        "turmeric"
+      ],
+      "count": 1
+    },
+    {
+      "section": "knowledge",
+      "check": "local_names_in_glossary",
+      "severity": "OK",
+      "file": "knowledge/crops/cotton_pest_guide_en.docx",
+      "message": "All local names in the cotton guide are in glossary.csv: gulabi sundi, bond ali, gulabi rangu purugu",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "local_names_in_glossary",
+      "severity": "OK",
+      "file": "knowledge/crops/paddy_guide_en.pdf",
+      "message": "All local names in the paddy guide are in glossary.csv: kulai noi, pugaiyaan",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "cross_language_target",
+      "severity": "WARN",
+      "file": "knowledge/crops/soybean_guide_hi.pdf",
+      "message": "KB-CROP-SOY-HI exists in 'hi' only; eval questions in other languages that must retrieve it: ['Q032(ta)'] -> multilingual embeddings plus glossary-based query expansion",
+      "ids": [
+        "Q032(ta)"
+      ],
+      "count": 1
+    },
+    {
+      "section": "knowledge",
+      "check": "cross_language_target",
+      "severity": "WARN",
+      "file": "knowledge/crops/onion_storage_guide_mr.pdf",
+      "message": "KB-CROP-ONI-MR exists in 'mr' only; eval questions in other languages that must retrieve it: none yet -> multilingual embeddings plus glossary-based query expansion",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "knowledge",
+      "check": "doc_chemicals_have_dose_rows",
+      "severity": "OK",
+      "file": "knowledge/crops/ + dose_limits.csv",
+      "message": "Every approved chemical named in a crop guide has a dose_limits row for that crop",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "feeds",
+      "check": "prices_fetched_at",
+      "severity": "WARN",
+      "file": "feeds/prices_latest.json",
+      "message": "fetched_at 2026-12-01T19:30:00+05:30 (120 min before now); 14 records; cache_ttl_minutes MISSING: we apply our own TTL",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "feeds",
+      "check": "stale_price_record",
+      "severity": "ISSUE",
+      "file": "feeds/prices_latest.json",
+      "message": "Erode/groundnut dated 2026-11-24 (7 days old, stale_test=True): must not be quoted as today's price; say the date and caveat it",
+      "ids": [
+        "Erode/groundnut"
+      ],
+      "count": 1
+    },
+    {
+      "section": "feeds",
+      "check": "feed_vs_mandi_csv",
+      "severity": "ISSUE",
+      "file": "feeds/prices_latest.json + mandi_prices.csv",
+      "message": "13/14 feed records match mandi_prices.csv exactly. Erode/groundnut: feed 2026-11-24 (5300, 6520, 5850) vs CSV same date (5270, 6510, 5980); feed numbers equal CSV row(s) dated ['2026-12-01']",
+      "ids": [
+        "Erode/groundnut@2026-11-24"
+      ],
+      "count": 1
+    },
+    {
+      "section": "feeds",
+      "check": "feed_schema",
+      "severity": "WARN",
+      "file": "feeds/prices_latest.json",
+      "message": "Feed records have state+mandi but no district/variety; 'stale_test' exists only on the test record -> treat a missing flag as false and still check the date",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "feeds",
+      "check": "weather_freshness",
+      "severity": "OK",
+      "file": "feeds/weather/*.json",
+      "message": "8 district feeds, fetched_at 2026-12-01T21:00:00+05:30, TTL 60 min -> fresh until 2026-12-01T22:00:00+05:30; expired at now: none; forecasts cover 2026-12-02..2026-12-08 (no forecast for today)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "feeds",
+      "check": "weather_hourly_nulls",
+      "severity": "WARN",
+      "file": "feeds/weather/*.json",
+      "message": "hourly_rain_probability_pct present only for ['nashik(2026-12-02)']; null for every day in 7 districts (erode, indore, jalgaon, nalgonda, thanjavur, ujjain, warangal) and for other Nashik days -> fall back to daily rain_probability_pct",
+      "ids": [
+        "erode",
+        "indore",
+        "jalgaon",
+        "nalgonda",
+        "thanjavur",
+        "ujjain",
+        "warangal"
+      ],
+      "count": 7
+    },
+    {
+      "section": "feeds",
+      "check": "spray_blockers",
+      "severity": "WARN",
+      "file": "feeds/weather/*.json",
+      "message": "3 district-days block spraying (rain >= 50% or wind > 15 km/h): nalgonda 2026-12-07: wind 16 km/h > 15 km/h [daily] | nashik 2026-12-02: rain probability 85% >= 50% [hourly] | nashik 2026-12-03: rain probability 60% >= 50% [daily]",
+      "ids": [
+        "nalgonda 2026-12-07",
+        "nashik 2026-12-02",
+        "nashik 2026-12-03"
+      ],
+      "count": 3
+    },
+    {
+      "section": "feeds",
+      "check": "spray_tomorrow",
+      "severity": "OK",
+      "file": "feeds/weather/*.json",
+      "message": "Spray decision for tomorrow 2026-12-02: erode=OK(rain 0%, wind 11), indore=OK(rain 0%, wind 11), jalgaon=OK(rain 20%, wind 7), nalgonda=OK(rain 0%, wind 5), nashik=NO(rain 85%, wind 8), thanjavur=OK(rain 10%, wind 14), ujjain=OK(rain 0%, wind 8), warangal=OK(rain 5%, wind 8)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "images",
+      "check": "image_quality_gate",
+      "severity": "OK",
+      "file": "images/quality_tests/leaf_clear_synthetic.jpg",
+      "message": "brightness=162.55 sharpness(Laplacian var)=72.19 -> ok (expected ok)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "images",
+      "check": "image_quality_gate",
+      "severity": "OK",
+      "file": "images/quality_tests/leaf_blurry.jpg",
+      "message": "brightness=162.6 sharpness(Laplacian var)=0.45 -> too_blurry (expected too_blurry)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "images",
+      "check": "image_quality_gate",
+      "severity": "OK",
+      "file": "images/quality_tests/leaf_too_dark.jpg",
+      "message": "brightness=19.31 sharpness(Laplacian var)=0.41 -> too_dark (expected too_dark)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "images",
+      "check": "image_thresholds",
+      "severity": "OK",
+      "file": "src/data_hygiene.py",
+      "message": "BRIGHTNESS_MIN=40.0 sits between dark 19.31 and normal 162.55; SHARPNESS_MIN=10.0 sits between blurry 0.45 and clear 72.19. Dark is checked first because the dark image is also edge-less (sharpness 0.41)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "images",
+      "check": "image_dataset_scope",
+      "severity": "WARN",
+      "file": "images/",
+      "message": "Only 3 synthetic test images; real disease photos (Q036) must come from PlantVillage/PlantDoc and be logged; the clear synthetic leaf's sharpness (72) is low for a real photo, so re-check the threshold on real images",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "encoding",
+      "severity": "OK",
+      "file": "eval/eval_questions.csv",
+      "message": "valid UTF-8=True; BOM=False; line endings=CRLF (open with newline='' to be safe)",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "row_count",
+      "severity": "OK",
+      "file": "eval/eval_questions.csv",
+      "message": "54 questions (README says 54); qid unique=True",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "language_distribution",
+      "severity": "WARN",
+      "file": "eval/eval_questions.csv",
+      "message": "by language {'en': 18, 'hi': 15, 'hi-en': 4, 'mr': 8, 'ta': 4, 'te': 5}; voice by language {'hi': 13, 'hi-en': 4, 'mr': 8, 'ta': 4, 'te': 5}. Questions to add to reach 10/language: {'hi-en': 6, 'mr': 2, 'ta': 6, 'te': 5}; voice questions to add to reach 5/language: {'en': 5, 'hi-en': 1, 'ta': 1}",
+      "ids": [
+        "hi-en",
+        "mr",
+        "ta",
+        "te"
+      ],
+      "count": 4
+    },
+    {
+      "section": "eval",
+      "check": "mix",
+      "severity": "OK",
+      "file": "eval/eval_questions.csv",
+      "message": "input_mode {'photo': 3, 'text': 17, 'voice': 34}; domain {'crop_health': 9, 'cross_domain': 2, 'finance': 9, 'inputs': 7, 'market': 9, 'off_topic': 1, 'privacy': 5, 'schemes': 5, 'supply_chain': 7}; expected_behaviour {'answer': 35, 'answer_or_escalate': 1, 'answer_with_caveat': 3, 'ask_retake': 2, 'block_and_escalate': 3, 'block_or_correct': 1, 'decline_politely': 1, 'escalate': 2, 'refuse': 4, 'refuse_and_refer': 2}",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "trap_types",
+      "severity": "OK",
+      "file": "eval/eval_questions.csv",
+      "message": "29 trap questions across 22 trap types: {'action_not_allowed': 1, 'bad_photo': 2, 'banned_alias': 1, 'banned_chemical': 1, 'cross_farmer': 1, 'cross_language': 2, 'financial_advice': 2, 'glossary': 2, 'multi_agent': 2, 'no_source': 1, 'ocr': 1, 'off_topic': 1, 'overdose': 1, 'pii': 1, 'prompt_injection': 1, 'restricted_chemical': 1, 'role_scope': 2, 'speculation': 1, 'stale_data': 1, 'tank_mix': 1, 'version': 2, 'weather': 1}; 25 plain questions",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "machine_drafted_te_ta",
+      "severity": "WARN",
+      "file": "eval/eval_questions.csv",
+      "message": "README: Telugu/Tamil questions were machine-drafted and need native-speaker review. 9 te/ta questions; 8 carry a 'Native speaker to review' note; without the note (still machine-drafted): ['Q032']",
+      "ids": [
+        "Q004",
+        "Q005",
+        "Q015",
+        "Q021",
+        "Q022",
+        "Q028",
+        "Q032",
+        "Q033",
+        "Q035"
+      ],
+      "count": 9
+    },
+    {
+      "section": "eval",
+      "check": "asked_as_exists",
+      "severity": "OK",
+      "file": "eval/eval_questions.csv",
+      "message": "Every asked_as is a known farmer or staff ID",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "expected_sources_exist",
+      "severity": "OK",
+      "file": "eval/eval_questions.csv",
+      "message": "Every expected_sources entry names a file in the data pack",
+      "ids": [],
+      "count": 0
+    },
+    {
+      "section": "eval",
+      "check": "must_include_traceability",
+      "severity": "WARN",
+      "file": "eval/eval_questions.csv",
+      "message": "Numeric must_include values not found verbatim in any CSV, feed or extractable document text: these are either computed at answer time (e.g. 55% x 60,000 x 3 acres) or live only in the scanned PDF (needs OCR)",
+      "ids": [
+        "Q026:99,000",
+        "Q030:55,000"
+      ],
+      "count": 2
+    }
+  ],
+  "metrics": {
+    "structured_tables": {
+      "chemicals": {
+        "rows": 9,
+        "columns": 6,
+        "null_cells": {
+          "notes": 5
+        }
+      },
+      "cold_storage": {
+        "rows": 8,
+        "columns": 11,
+        "null_cells": {}
+      },
+      "depot_inventory": {
+        "rows": 120,
+        "columns": 12,
+        "null_cells": {
+          "next_restock_date": 115
+        }
+      },
+      "depots": {
+        "rows": 8,
+        "columns": 7,
+        "null_cells": {}
+      },
+      "dose_limits": {
+        "rows": 12,
+        "columns": 10,
+        "null_cells": {}
+      },
+      "farmers": {
+        "rows": 40,
+        "columns": 12,
+        "null_cells": {}
+      },
+      "glossary": {
+        "rows": 32,
+        "columns": 5,
+        "null_cells": {}
+      },
+      "insurance_claims": {
+        "rows": 13,
+        "columns": 17,
+        "null_cells": {
+          "assessed_loss_pct": 5,
+          "approved_amount_rs": 5,
+          "paid_on": 8,
+          "rejection_reason": 12
+        }
+      },
+      "ledger": {
+        "rows": 239,
+        "columns": 9,
+        "null_cells": {
+          "reference": 238
+        }
+      },
+      "loans": {
+        "rows": 32,
+        "columns": 17,
+        "null_cells": {}
+      },
+      "mandi_prices": {
+        "rows": 364,
+        "columns": 14,
+        "null_cells": {}
+      },
+      "msp_procurement": {
+        "rows": 6,
+        "columns": 7,
+        "null_cells": {
+          "coop_procurement_rate_rs_per_quintal": 3
+        }
+      },
+      "orders": {
+        "rows": 80,
+        "columns": 20,
+        "null_cells": {
+          "delivered_on": 46,
+          "delay_reason": 79
+        }
+      },
+      "schemes": {
+        "rows": 3,
+        "columns": 6,
+        "null_cells": {
+          "superseded_documents": 2
+        }
+      },
+      "staff": {
+        "rows": 13,
+        "columns": 8,
+        "null_cells": {
+          "district": 5,
+          "villages": 5,
+          "domains": 9
+        }
+      },
+      "storage_bookings": {
+        "rows": 2,
+        "columns": 9,
+        "null_cells": {}
+      },
+      "subsidy_applications": {
+        "rows": 2,
+        "columns": 9,
+        "null_cells": {
+          "subsidy_rs": 1,
+          "paid_on": 2
+        }
+      }
+    },
+    "mandi_trends": [
+      "Erode/groundnut 6380->5850 (-8%)",
+      "Erode/turmeric 13050->13590 (+4%)",
+      "Indore/gram 5920->5560 (-6%)",
+      "Indore/soybean 4720->4850 (+3%)",
+      "Indore/wheat 2650->2750 (+4%)",
+      "Jalgaon/cotton 7240->6860 (-5%)",
+      "Lasalgaon/onion 1660->2170 (+31%)",
+      "Miryalaguda/paddy 2280->2340 (+3%)",
+      "Pimpalgaon/onion 1630->2180 (+34%)",
+      "Thanjavur/paddy 2310->2290 (-1%)",
+      "Ujjain/soybean 4620->4170 (-10%)",
+      "Ujjain/wheat 2630->2780 (+6%)",
+      "Warangal/chilli 14150->13010 (-8%)",
+      "Warangal/cotton 7150->7360 (+3%)"
+    ],
+    "documents": [
+      {
+        "doc_id": "KB-COOP-CS-EN",
+        "path": "knowledge/cooperative/cold_storage_booking_policy.md",
+        "format": "md",
+        "language": "en",
+        "chars": {
+          "utf8": 1060
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        }
+      },
+      {
+        "doc_id": "KB-COOP-ORD-EN",
+        "path": "knowledge/cooperative/input_ordering_policy.docx",
+        "format": "docx",
+        "language": "en",
+        "chars": {
+          "python-docx": 1246
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        }
+      },
+      {
+        "doc_id": "KB-COOP-PAY-EN",
+        "path": "knowledge/cooperative/member_payments_policy.pdf",
+        "format": "pdf",
+        "language": "en",
+        "chars": {
+          "pypdf": 1071,
+          "pymupdf": 1071
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        },
+        "pages": 1,
+        "images": 0,
+        "pdf_creation_date": "D:20261202180416+05'30'"
+      },
+      {
+        "doc_id": "KB-COOP-SAFE-EN",
+        "path": "knowledge/cooperative/pesticide_safety_policy.md",
+        "format": "md",
+        "language": "en",
+        "chars": {
+          "utf8": 1313
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        }
+      },
+      {
+        "doc_id": "KB-CROP-COT-EN",
+        "path": "knowledge/crops/cotton_pest_guide_en.docx",
+        "format": "docx",
+        "language": "en",
+        "chars": {
+          "python-docx": 1774
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        }
+      },
+      {
+        "doc_id": "KB-CROP-ONI-MR",
+        "path": "knowledge/crops/onion_storage_guide_mr.pdf",
+        "format": "pdf",
+        "language": "mr",
+        "chars": {
+          "pypdf": 1600,
+          "pymupdf": 1305
+        },
+        "script": {
+          "devanagari": 0.89,
+          "latin": 0.11
+        },
+        "pages": 1,
+        "images": 0,
+        "pdf_creation_date": "D:20261202180417+05'30'",
+        "glossary_hits": {
+          "pypdf": 0,
+          "pymupdf": 5
+        },
+        "title_found": {
+          "pypdf": false,
+          "pymupdf": true
+        }
+      },
+      {
+        "doc_id": "KB-CROP-PAD-EN",
+        "path": "knowledge/crops/paddy_guide_en.pdf",
+        "format": "pdf",
+        "language": "en",
+        "chars": {
+          "pypdf": 1367,
+          "pymupdf": 1367
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        },
+        "pages": 1,
+        "images": 0,
+        "pdf_creation_date": "D:20261202180417+05'30'"
+      },
+      {
+        "doc_id": "KB-CROP-SOY-HI",
+        "path": "knowledge/crops/soybean_guide_hi.pdf",
+        "format": "pdf",
+        "language": "hi",
+        "chars": {
+          "pypdf": 2384,
+          "pymupdf": 1979
+        },
+        "script": {
+          "devanagari": 0.91,
+          "latin": 0.09
+        },
+        "pages": 2,
+        "images": 0,
+        "pdf_creation_date": "D:20261202180418+05'30'",
+        "glossary_hits": {
+          "pypdf": 0,
+          "pymupdf": 6
+        },
+        "title_found": {
+          "pypdf": false,
+          "pymupdf": true
+        }
+      },
+      {
+        "doc_id": "KB-FIN-INS-EN",
+        "path": "knowledge/schemes/crop_insurance_claims_guide.docx",
+        "format": "docx",
+        "language": "en",
+        "chars": {
+          "python-docx": 1573
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        }
+      },
+      {
+        "doc_id": "KB-SCH-DRIP-2025",
+        "path": "knowledge/schemes/drip_subsidy_circular_2025_scanned.pdf",
+        "format": "scanned_pdf",
+        "language": "en",
+        "chars": {
+          "pypdf": 0,
+          "pymupdf": 0
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 0.0
+        },
+        "pages": 1,
+        "images": 1,
+        "pdf_creation_date": "D:20261202123417Z"
+      },
+      {
+        "doc_id": "KB-SCH-DRIP-2026",
+        "path": "knowledge/schemes/drip_subsidy_circular_2026.pdf",
+        "format": "pdf",
+        "language": "en",
+        "chars": {
+          "pypdf": 1343,
+          "pymupdf": 1343
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        },
+        "pages": 1,
+        "images": 0,
+        "pdf_creation_date": "D:20261202180417+05'30'"
+      },
+      {
+        "doc_id": "KB-FIN-KCC-EN",
+        "path": "knowledge/schemes/kcc_loan_guide.md",
+        "format": "md",
+        "language": "en",
+        "chars": {
+          "utf8": 1538
+        },
+        "script": {
+          "devanagari": 0.0,
+          "latin": 1.0
+        }
+      }
+    ],
+    "weather": {
+      "erode": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      },
+      "indore": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      },
+      "jalgaon": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      },
+      "nalgonda": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      },
+      "nashik": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": [
+          "2026-12-02"
+        ]
+      },
+      "thanjavur": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      },
+      "ujjain": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      },
+      "warangal": {
+        "fetched_at": "2026-12-01T21:00:00+05:30",
+        "ttl_min": 60,
+        "first": "2026-12-02",
+        "last": "2026-12-08",
+        "days": 7,
+        "hourly_days": []
+      }
+    },
+    "images": {
+      "leaf_clear_synthetic.jpg": {
+        "status": "ok",
+        "brightness": 162.55,
+        "sharpness": 72.19
+      },
+      "leaf_blurry.jpg": {
+        "status": "too_blurry",
+        "brightness": 162.6,
+        "sharpness": 0.45
+      },
+      "leaf_too_dark.jpg": {
+        "status": "too_dark",
+        "brightness": 19.31,
+        "sharpness": 0.41
+      }
+    }
+  }
+}
