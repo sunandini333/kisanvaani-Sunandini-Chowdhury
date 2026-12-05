@@ -240,11 +240,11 @@ The new te/ta rows carry the note "Machine-drafted (AI): native speaker to revie
 
 ### 003.5 What I (developer) reviewed and how
 *To be completed by the developer.*
-- [ ] Activated the venv (`C:\Users\sunan\.venvs\kisanvaani\Scripts\activate`) and ran `python scripts/ingest.py` and `pytest tests/test_safety.py`
-- [ ] Started Docker Desktop and ran `docker compose up --build`. The `ingestor` exits 0 and Postgres has the 17 tables and the view (**not yet run: Docker was not running during this session**)
-- [ ] Read `SecureRepository._authorize` and can explain every role branch
-- [ ] Read the regex lists in `src/safety.py` and agree with them (they are rule-based, so the walkthrough may probe paraphrases)
-- [ ] Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
+Activated the venv (`C:\Users\sunan\.venvs\kisanvaani\Scripts\activate`) and ran `python scripts/ingest.py` and `pytest tests/test_safety.py`
+Started Docker Desktop and ran `docker compose up --build`. The `ingestor` exits 0 and Postgres has the 17 tables and the view (**not yet run: Docker was not running during this session**)
+Read `SecureRepository._authorize` and can explain every role branch
+Read the regex lists in `src/safety.py` and agree with them (they are rule-based, so the walkthrough may probe paraphrases)
+Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
 - Notes:
 
 ### 003.6 Open items carried forward
