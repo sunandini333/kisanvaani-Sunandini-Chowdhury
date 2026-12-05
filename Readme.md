@@ -55,46 +55,61 @@ KisanVaani supports **6 language modes** (`en`, `hi`, `hi-en`, `mr`, `te`, `ta`)
 
 ```mermaid
 flowchart TB
-    subgraph Sources["1. Data Pack & Public Data"]
+    subgraph Client["1. Mobile & Desktop Client (Browser UI)"]
+        UI["Responsive Web UI (Phone & Desktop)<br/>• 6 Languages: en, hi, hi-en, mr, te, ta<br/>• Role Switcher: Farmer / Field Officer / Expert<br/>• Mic Audio, Leaf Photo Upload & Source Badges"]
+    end
+
+    subgraph Sources["2. Data Pack & Public Data"]
         CSV["17 Structured CSVs<br/>(983 rows)"]
         DOCS["12 Knowledge Docs<br/>(PDF, DOCX, MD, Scanned PDF)"]
         FEEDS["9 Live JSON Feeds<br/>(Mandi Prices & 8 District Forecasts)"]
-        IMG["Leaf Photos<br/>(Synthetic Tests + PlantDoc)"]
+        IMG["Leaf Photos<br/>(Quality Tests + PlantDoc)"]
     end
 
-    subgraph Audit["2. Deterministic Audit & Hygiene (src/data_hygiene.py)"]
+    subgraph Audit["3. Deterministic Audit & Hygiene (src/data_hygiene.py)"]
         AUDIT["scripts/audit_data_pack.py<br/>109 Checks (11 ISSUE, 32 WARN, 66 OK)"]
         CLOCK["Single Reference Clock<br/>get_now() = 2026-12-01T21:30:00+05:30"]
         AUDIT --> CLOCK
     end
 
-    subgraph Storage["3. Hybrid Storage Layer (scripts/ingest.py)"]
-        SQL[("PostgreSQL 16 / SQLite<br/>• 17 Typed Tables + Hygiene Flags<br/>• order_ledger_reconciliation View")]
+    subgraph Storage["4. Hybrid Storage Layer (scripts/ingest.py)"]
+        SQL[("PostgreSQL 16 / SQLite<br/>• 17 Typed Tables + Escalations Queue<br/>• order_ledger_reconciliation View")]
         EXTRACT["Document Extraction<br/>• PyMuPDF (Indic Devanagari)<br/>• python-docx (Body-Order Tables)<br/>• Tesseract OCR @ 300 DPI"]
-        VEC[("Qdrant Vector DB<br/>• intfloat/multilingual-e5-large<br/>• Glossary Stem Expansion<br/>• is_current Version Filter")]
+        VEC[("Qdrant / Chroma Vector DB<br/>• BAAI/bge-m3 / multilingual-e5-large<br/>• Glossary Stem Expansion<br/>• is_current Version Filter")]
         EXTRACT --> VEC
     end
 
-    subgraph Guardrails["4. Deterministic Guardrail & RBAC Layer"]
-        RBAC["SecureRepository & AuthContext<br/>Row-Level Access + PIIMaskingFilter"]
-        SAFETY["SafetyService (Non-LLM)<br/>Chemical Bans, Dose Caps, Weather,<br/>Staleness & Financial Guardrails"]
-        PYTEST["CI Pytest Gate<br/>tests/test_safety.py (65/65 Passing)"]
-        RBAC --> PYTEST
-        SAFETY --> PYTEST
+    subgraph Microservices["5. Dockerized Microservices & Multi-Agent AI"]
+        GW["Gateway Service (FastAPI)<br/>/chat • /voice • /vision • /escalations • /health"]
+        ORCH["Multi-Agent Orchestrator (Gemini 2.5 Flash / Groq)<br/>7 Agents: Crop Health • Inputs/Spraying • Weather<br/>Market • Supply Chain • Finance • Schemes"]
+        VOICE["Voice Service<br/>Sarvam saaras:v3 STT (hi-en) • bulbul:v3 TTS<br/>(Offline/Edge-TTS Fallback)"]
+        VISION["Vision Service<br/>OpenCV Quality Gate (Blur/Dark)<br/>EfficientNetB0 Leaf Disease Classifier"]
+        GW <--> ORCH
+        GW <--> VOICE
+        GW <--> VISION
     end
 
-    subgraph Runtime["5. Multi-Agent Runtime (Phase 3)"]
-        ORCH["Orchestrator + 7 Domain Agents<br/>(Numbers from SQL/Feeds • Guidance from RAG)"]
-        MEDIA["Voice & Vision Pipeline<br/>Faster-Whisper STT • Edge-TTS • OpenCV Gate"]
+    subgraph Guardrails["6. Deterministic Guardrails, RBAC & Escalation"]
+        RBAC["SecureRepository & AuthContext<br/>Row-Level Access (Farmer / District / Expert)<br/>+ PIIMaskingFilter"]
+        SAFETY["SafetyService (Non-LLM)<br/>Chemical Bans, Dose Caps, Weather,<br/>Staleness, Low-Confidence & Expert Escalation"]
     end
+
+    subgraph DevOps["7. CI/CD & Cloud Infrastructure"]
+        GHA["GitHub Actions CI/CD (.github/workflows/ci.yml)<br/>• Pytest Gate: Safety / RBAC / Eval Failure = Build Fail<br/>• Docker Image Build & Compose Health Check"]
+        TF["Terraform IaC (terraform/)<br/>Cloud Run / ECS • Managed DB • Secret Manager"]
+        GHA --> TF
+    end
+
+    UI <-->|"HTTPS / REST + Audio/Image"| GW
 
     CSV --> AUDIT --> SQL
     DOCS --> AUDIT --> EXTRACT
     FEEDS --> AUDIT --> SAFETY
-    IMG --> AUDIT --> MEDIA
+    IMG --> AUDIT --> VISION
 
-    SQL --> RBAC
+    SQL <--> RBAC
     VEC --> ORCH
-    RBAC --> ORCH
-    SAFETY --> ORCH
-    MEDIA <--> ORCH
+    RBAC <--> ORCH
+    ORCH --> SAFETY
+    SAFETY -->|"Safe Grounded Answer + Sources"| GW
+    SAFETY -.->|"Uncertain / High-Risk Query"| SQL
