@@ -19,6 +19,36 @@ This repository implements a **deterministic data-hygiene, hybrid RAG + relation
 
 ---
 
+## Model & Language Architecture
+
+KisanVaani supports **6 language modes** (`en`, `hi`, `hi-en`, `mr`, `te`, `ta`)—covering English, 4 Indian regional languages, and mixed Hinglish speech—across a five-model architecture designed for low local memory footprint, deterministic financial/safety grounding, and low per-query cost.
+
+### 1. Five-Model Selection & Rationale
+
+| Component | Selected Model | Why This Model Was Chosen | Deployment & Latency | Est. Cost / Query |
+| :--- | :--- | :--- | :--- | :--- |
+| **Speech-to-Text (STT)** | **Sarvam `saaras:v3`** *(with `faster-whisper-small` CPU fallback)* | Purpose-built for Indian agricultural and conversational audio across `hi`, `mr`, `te`, `ta`, and `en`, with native code-mixed (`hi-en`) transcription support and zero local RAM/VRAM overhead. | Managed API (~300–500 ms) | ~$0.0025 (12s audio) |
+| **Text-to-Speech (TTS)** | **Sarvam `bulbul:v3`** *(with `edge-tts` fallback)* | Produces natural, intelligible regional prosody across Hindi, Marathi, Telugu, Tamil, and Indian English so farmers can listen to short answers on basic phones without local GPU requirements. | Managed API (<250 ms TTFB) | ~$0.0015 (~150 chars) |
+| **Embedding Model** | **`BAAI/bge-m3`** *(568M parameters)* | Supports 100+ languages and multiple scripts (Devanagari, Telugu, Tamil, Latin/Hinglish) with dense + lexical retrieval, matching both technical crop terms and colloquial queries while fitting inside ~1.2 GB RAM. | Self-hosted in Docker (`rag-service`) | $0.00 (local container) |
+| **LLM (Orchestrator & Agents)** | **Gemini 2.5 Flash** *(or Llama-3.3-70B via Groq API)* | High-speed structured tool-calling across all 7 domain agents (`crop_health`, `inputs_spraying`, `weather`, `market`, `supply_chain`, `finance`, `schemes`), strong multilingual synthesis, and strict adherence to SQL/feed numbers. | Managed API (~400–700 ms) | ~$0.0008 (~1.5K tokens) |
+| **Photo Model (Leaf Health)** | **EfficientNetB0** *(PlantVillage/PlantDoc fine-tuned)* + **OpenCV Quality Gate** | Lightweight (~20 MB weights) for fast CPU inference inside Docker; paired with an OpenCV Laplacian blur and brightness gate (`leaf_blurry`, `leaf_too_dark`) to reject low-quality phone photos before diagnosis. | Self-hosted in Docker (`vision-service`) | $0.00 (local CPU) |
+
+---
+
+### 2. Why This Stack Fits KisanVaani's Constraints
+
+* **Mixed-Language & Regional Coverage:** Farmers frequently switch between regional terms and English crop/chemical names (e.g., *"Lasalgaon mandi mein onion ka rate kya hai?"*). Pairing `saaras:v3` STT, `bge-m3` embeddings, and Gemini 2.5 Flash preserves code-mixed entities without forcing translation loss.
+* **Zero Hallucinated Numbers or Unsafe Advice:** The LLM never invents prices, loan balances, or pesticide doses. All numeric facts are retrieved deterministically via SQL/feed tools (`db_tools.py`, `feeds.py`), and every response passes through a non-LLM safety and escalation check (`safety.py`) before reaching the farmer.
+* **Lightweight Microservices Footprint:** Keeping heavy STT, TTS, and LLM inference on low-cost APIs while running only `bge-m3` (~1.2 GB) and `EfficientNetB0` (~20 MB) locally lets the entire Docker Compose stack run smoothly on standard CPU hardware.
+
+---
+
+### 3. Estimated Cost per Question
+
+* **Text-Only Question (SQL + RAG + LLM + Safety):** **~$0.0008** (~₹0.07 per query)
+* **Voice Question (STT + SQL/RAG + LLM + Safety + TTS):** **~$0.0048** (~₹0.40 per query)
+* **Voice + Leaf Photo Question:** **~$0.0048** (~₹0.40 per query; photo quality gate and `EfficientNetB0` run locally at zero marginal API cost)
+
 ## System Architecture
 
 ```mermaid
