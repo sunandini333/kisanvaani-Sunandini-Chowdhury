@@ -37,15 +37,24 @@ class DripRules:
 
 def parse_drip_rules(text: str, title: str, effective: str) -> DripRules | None:
     flat = re.sub(r"\s+", " ", text)
-    small = re.search(r"Small and marginal \(up to \d+ acres\)\s*[—–-]?\s*(\d+)\s*%", flat)
-    other = re.search(r"Other farmers\s*[—–-]?\s*(\d+)\s*%", flat)
-    cap = re.search(r"capped at Rs\.?\s*([\d,]+) per acre", flat)
-    area = re.search(r"up to (\d+) acres per farmer", flat)
-    circ = re.search(r"Circular (\d{4}/DRIP/\d+)", title + " " + flat)
+    small = re.search(r"Small and marginal\s*\(up\s*to\s*\d+\s*acres?\)\s*[—–\-:|]?\s*(\d+)\s*%", flat, re.I)
+    other = re.search(r"Other farmers\s*[—–\-:|]?\s*(\d+)\s*%", flat, re.I)
+    cap = re.search(r"capped at Rs\.?\s*([\d,.\s]+?)\s*per acre", flat, re.I)
+    area = re.search(r"up\s*to\s*(\d+)\s*acres?\s*per farmer", flat, re.I)
+    circ = re.search(r"Circular\s+(\d{4}/DRIP/\w+)", title + " " + flat, re.I)
     if not (small and other and cap and area and circ):
         return None
-    return DripRules(circ.group(1), effective, int(small.group(1)), int(other.group(1)),
-                     int(cap.group(1).replace(",", "")), float(area.group(1)))
+    cap_digits = re.sub(r"[^\d]", "", cap.group(1))
+    if not cap_digits:
+        return None
+    return DripRules(
+        circ.group(1),
+        effective,
+        int(small.group(1)),
+        int(other.group(1)),
+        int(cap_digits),
+        float(area.group(1)),
+    )
 
 
 class SchemesAgent:
