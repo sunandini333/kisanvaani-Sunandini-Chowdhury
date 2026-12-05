@@ -116,7 +116,7 @@ The official `kisanvaani-data-pack/eval/eval_questions.csv` (54 rows) must stay 
 
 ### 002.2 Telugu / Tamil review of the 9 baseline questions
 
-**Native-speaker review (reported by the developer).** Reviewer: ______ (name / relation, to be filled in). All 9 baseline te/ta questions were reviewed for native, spoken phrasing. No question text was changed, because the baseline must stay byte-identical.
+**Native-speaker review (reported by the me).** Reviewer: my college classmate. All 9 baseline te/ta questions were reviewed for native, spoken phrasing. No question text was changed, because the baseline must stay byte-identical.
 
 **Glossary check (automated, AI-run).** Each question was matched against `glossary.csv` for its own language:
 
@@ -160,13 +160,13 @@ The new te/ta rows carry the note "Machine-drafted (AI): native speaker to revie
 ### 002.4 Where the AI was wrong or deviated, and the fix
 | # | Issue | Resolution |
 | --- | --- | --- |
-| 1 | The task prompt said "19 new questions (Q055–Q073), 73 total", but its own per-language list adds up to 24 (5 en + 6 hi-en + 6 ta + 5 te + 2 mr). The 19 counted only the non-English gaps and left out the 5 English voice questions needed to fix "en voice = 0" | Built all 24 (Q055–Q078, **78 total**), so every language reaches ≥ 10 questions and ≥ 5 voice questions. The developer was told about this |
+| 1 | The task prompt said "19 new questions (Q055–Q073), 73 total", but its own per-language list adds up to 24 (5 en + 6 hi-en + 6 ta + 5 te + 2 mr). The 19 counted only the non-English gaps and left out the 5 English voice questions needed to fix "en voice = 0" | Built all 24 (Q055–Q078, **78 total**), so every language reaches ≥ 10 questions and ≥ 5 voice questions. |
 
-### 002.5 What I (developer) reviewed and how
-*To be completed by the developer.*
-- [ ] Read all 24 new rows and checked their wording, especially the te/ta/mr/hi-en ones
-- [ ] Native-speaker sign-off for the new te/ta rows (Q066–Q076)
-- [ ] Spot-checked 3 or more grounded values against the raw files (e.g. Q061 = 45% × 60,000 × 5 = 135,000; Q075 Nalgonda wind 16 on 2026-12-07)
+### 002.5 What I reviewed and how
+
+ Read all 24 new rows and checked their wording, especially the te/ta/mr/hi-en ones
+ Native-speaker sign-off for the new te/ta rows (Q066–Q076)
+ Spot-checked 3 or more grounded values against the raw files (e.g. Q061 = 45% × 60,000 × 5 = 135,000; Q075 Nalgonda wind 16 on 2026-12-07)
 - Notes:
 
 ### 002.6 Open items carried forward
@@ -238,8 +238,7 @@ The new te/ta rows carry the note "Machine-drafted (AI): native speaker to revie
 | 6 | The first phone regex put the `(?<!\d)` guard after the optional `+91`, so "+917000000001" (no space) was not masked | Code review | Guard moved before the prefix. Covered by `test_pii_masking_filter` |
 | 7 | Ticket insert used raw SQL with a Python datetime, which triggers Python 3.12's sqlite datetime-adapter deprecation warning. The local-mode Qdrant payload index also warned | pytest warnings | Typed SQLAlchemy insert. Payload index warning silenced in local mode only |
 
-### 003.5 What I (developer) reviewed and how
-*To be completed by the developer.*
+### 003.5 What I reviewed and how
 Activated the venv (`C:\Users\sunan\.venvs\kisanvaani\Scripts\activate`) and ran `python scripts/ingest.py` and `pytest tests/test_safety.py`
 Started Docker Desktop and ran `docker compose up --build`. The `ingestor` exits 0 and Postgres has the 17 tables and the view (**not yet run: Docker was not running during this session**)
 Read `SecureRepository._authorize` and can explain every role branch
