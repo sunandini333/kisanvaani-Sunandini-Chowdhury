@@ -37,8 +37,8 @@ class DripRules:
 
 def parse_drip_rules(text: str, title: str, effective: str) -> DripRules | None:
     flat = re.sub(r"\s+", " ", text)
-    small = re.search(r"Small and marginal\s*\(up\s*to\s*\d+\s*acres?\)\s*[—–\-:|]?\s*(\d+)\s*%", flat, re.I)
-    other = re.search(r"Other farmers\s*[—–\-:|]?\s*(\d+)\s*%", flat, re.I)
+    small = re.search(r"Small and marginal\s*\(up\s*to\s*\d+\s*acres?\)\s*[^\d%]{0,12}(\d+)\s*%", flat, re.I)
+    other = re.search(r"Other farmers\s*[^\d%]{0,12}(\d+)\s*%", flat, re.I)
     cap = re.search(r"capped at Rs\.?\s*([\d,.\s]+?)\s*per acre", flat, re.I)
     area = re.search(r"up\s*to\s*(\d+)\s*acres?\s*per farmer", flat, re.I)
     circ = re.search(r"Circular\s+(\d{4}/DRIP/\w+)", title + " " + flat, re.I)
@@ -55,7 +55,6 @@ def parse_drip_rules(text: str, title: str, effective: str) -> DripRules | None:
         int(cap_digits),
         float(area.group(1)),
     )
-
 
 class SchemesAgent:
     name = "schemes"
