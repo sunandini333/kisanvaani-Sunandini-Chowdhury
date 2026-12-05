@@ -7,7 +7,6 @@
 | 001 | 2026-12-04 | Phase 1: data audit, cleaning rules, DATA_QUALITY.md | Claude Code (Claude Opus 5.5) | `scripts/audit_data_pack.py`, `src/data_hygiene.py`, `src/__init__.py`, `DATA_QUALITY.md`, `AI_LOG.md`, `requirements.txt`, `reports/audit_report.json`, `reports/audit_console.txt` | 6 (see 001.4) | ✅ see 001.5 |
 | 002 | 2026-12-04 | Phase 1 close-out: te/ta review log, extended eval set (E2) | Claude Code (Claude Opus 5.5) | `scripts/build_eval_extended.py`, `eval/eval_questions_extended.csv`, `AI_LOG.md` | 1 (see 002.4) | ☐ pending (002.5) |
 | 003 | 2026-12-04 | Phase 2: storage ingestion, OCR, vector DB, RBAC/PII, safety service, pytest gate | Claude Code (Claude Opus 5.5) | see 003.2 | 7 (see 003.4) | ☐ pending (003.5) |
-| 004 | 2026-12-05 | Phase 3: orchestrator + 7 agents, voice/vision/LLM layers, FastAPI services, frontend, CI, terraform, DESIGN.md | Claude Code (Claude Opus 5.5) | see 004.2 | 12 (see 004.4) | ☐ pending (004.5) |
 
 ---
 
@@ -253,7 +252,8 @@ Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
 - The regex guardrails cover the eval phrasings plus common variants. Add paraphrase tests per language when the agent is built.
 - PII masking covers Latin-script names and phone numbers. Names in Indic scripts are not in farmers.csv, so the app should log farmer_ids, never raw utterances.
 
----
+
+
 
 ## 004 — Phase 3: multi-agent runtime, voice/vision, services, CI/CD (2026-12-05)
 
