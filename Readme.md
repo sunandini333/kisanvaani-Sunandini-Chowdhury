@@ -2,6 +2,8 @@
 
 KisanVaani is a voice- and vision-first agricultural assistant built for a multi-state farmers' cooperative across **English (`en`)**, **Hindi (`hi`)**, **Hinglish (`hi-en`)**, **Marathi (`mr`)**, **Telugu (`te`)**, and **Tamil (`ta`)**.
 
+**this is just a proposed architecture and my thought process becasue it may change while progressing with the project as I have laptop RAM constraints.**
+
 This repository implements a **deterministic data-hygiene, hybrid RAG + relational SQL storage, RBAC/PII enforcement, and non-LLM safety architecture** designed to operate reliably on noisy synthetic cooperative records, multi-script policy documents, scanned circulars, and live weather/market feeds.
 
 ---
