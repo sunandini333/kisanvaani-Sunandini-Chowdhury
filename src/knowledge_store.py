@@ -29,6 +29,7 @@ import unicodedata
 import uuid
 import warnings
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 
@@ -168,21 +169,155 @@ def is_historical_query(query: str, today=None) -> bool:
 # Embeddings
 # ---------------------------------------------------------------------------
 
+BGE_M3 = "BAAI/bge-m3"
+HASH_EMBEDDER_NAME = "hash-ngram-768"
+
+
+def _register_bge_m3() -> None:
+    """fastembed has no built-in dense bge-m3, but BAAI publishes an ONNX export in the
+    model repo (onnx/model.onnx + onnx/model.onnx_data). Dense bge-m3 = CLS pooling + L2 norm."""
+    from fastembed import TextEmbedding
+    from fastembed.common.model_description import ModelSource, PoolingType
+
+    if any(m["model"] == BGE_M3 for m in TextEmbedding.list_supported_models()):
+        return
+    TextEmbedding.add_custom_model(
+        model=BGE_M3, pooling=PoolingType.CLS, normalization=True,
+        sources=ModelSource(hf=BGE_M3), dim=1024, model_file="onnx/model.onnx",
+        additional_files=["onnx/model.onnx_data"], size_in_gb=2.27,
+        description="BGE-M3 dense, 100+ languages incl. hi/mr/te/ta, 8192 tokens", license="mit")
+
+
+def _hf_repo_for(model_name: str) -> str | None:
+    from fastembed import TextEmbedding
+
+    for m in TextEmbedding.list_supported_models():
+        if m["model"] == model_name:
+            sources = m.get("sources") or {}
+            return sources.get("hf") if isinstance(sources, dict) else getattr(sources, "hf", None)
+    return None
+
+
+def is_model_cached(model_name: str, cache_dir=None) -> bool:
+    """True if fastembed already has this model's weights on disk (no download needed)."""
+    from src import models_config
+
+    if model_name == BGE_M3:
+        _register_bge_m3()
+    repo = _hf_repo_for(model_name)
+    if not repo:
+        return False
+    folder = Path(cache_dir or models_config.embed_cache_dir()) / f"models--{repo.replace('/', '--')}"
+    return any(folder.glob("snapshots/*/*")) if folder.exists() else False
+
+
 class Embedder:
-    """Thin wrapper around fastembed. e5 models expect 'query: ' / 'passage: ' prefixes."""
+    """Thin wrapper around fastembed (ONNX Runtime, no PyTorch).
+
+    Query/passage prefixes depend on the model family: e5 needs 'query: ' / 'passage: ',
+    bge-m3 uses none.
+    """
 
     def __init__(self, model_name: str = settings.EMBED_MODEL):
         from fastembed import TextEmbedding
 
+        if model_name == BGE_M3:
+            _register_bge_m3()
         self.model_name = model_name
+        self.name = model_name
+        e5 = "e5" in model_name.lower()
+        self._query_prefix, self._passage_prefix = ("query: ", "passage: ") if e5 else ("", "")
         self._model = TextEmbedding(model_name, cache_dir=str(settings.EMBED_CACHE_DIR))
         self.dim = len(self.embed_queries(["dimension probe"])[0])
 
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
-        return [v.tolist() for v in self._model.embed([f"passage: {t}" for t in texts])]
+        return [v.tolist() for v in self._model.embed([f"{self._passage_prefix}{t}" for t in texts])]
 
     def embed_queries(self, texts: list[str]) -> list[list[float]]:
-        return [v.tolist() for v in self._model.embed([f"query: {t}" for t in texts])]
+        return [v.tolist() for v in self._model.embed([f"{self._query_prefix}{t}" for t in texts])]
+
+
+_TOKEN = re.compile(r"[\wऀ-ൿ]+")
+
+
+class HashingEmbedder:
+    """Deterministic, download-free multilingual embedder for CI and offline runs.
+
+    Features: whole words + character 3-grams of every word (catches Indic inflections such as
+    காப்பீடு / காப்பீட்டு), hashed into a fixed vector with signed blake2b buckets,
+    log-scaled counts, L2-normalised. Cross-language recall comes from the same glossary
+    expansion the neural model uses (expand_query), so retrieval behaviour stays comparable.
+    """
+
+    def __init__(self, dim: int = 768):
+        self.dim = dim
+        self.model_name = HASH_EMBEDDER_NAME
+        self.name = HASH_EMBEDDER_NAME
+
+    def _features(self, text: str) -> list[str]:
+        feats: list[str] = []
+        for word in _TOKEN.findall(dh.normalise_text(text)):
+            feats.append(f"w:{word}")
+            padded = f"#{word}#"
+            if len(padded) > 4:
+                feats.extend(f"g:{padded[i:i + 3]}" for i in range(len(padded) - 2))
+        return feats
+
+    def _embed(self, text: str) -> list[float]:
+        import hashlib
+        import math
+
+        vec = [0.0] * self.dim
+        counts: dict[str, int] = {}
+        for f in self._features(text):
+            counts[f] = counts.get(f, 0) + 1
+        for feat, n in counts.items():
+            digest = hashlib.blake2b(feat.encode("utf-8"), digest_size=8).digest()
+            idx = int.from_bytes(digest[:4], "little") % self.dim
+            sign = 1.0 if digest[4] & 1 else -1.0
+            weight = (1.0 + math.log(n)) * (2.0 if feat.startswith("w:") else 1.0)
+            vec[idx] += sign * weight
+        norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+        return [v / norm for v in vec]
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        return [self._embed(t) for t in texts]
+
+    def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        return [self._embed(t) for t in texts]
+
+
+def get_embedder(name: str | None = None):
+    """Pick the embedder for this environment (see src/models_config.py).
+
+    name: force a specific embedder, e.g. the one an existing index was built with
+          (KnowledgeStore.open_existing passes it so query and index vectors always match).
+    auto: CI/offline -> hashing. Else EMBED_MODEL (bge-m3) if cached or downloads allowed,
+          else EMBED_FALLBACK_MODEL (e5-large) if cached, else hashing. Never crashes the app
+          for lack of weights: a failed model load logs a warning and falls back.
+    """
+    import logging
+
+    from src import models_config as mc
+
+    log = logging.getLogger("kisanvaani.embed")
+    if name == HASH_EMBEDDER_NAME:
+        return HashingEmbedder()
+    if name:
+        return Embedder(name)
+    backend = mc.embed_backend()
+    if backend == "hash" or (backend == "auto" and mc.offline()):
+        return HashingEmbedder()
+    candidates = [mc.embed_model(), mc.embed_fallback_model()]
+    for model in dict.fromkeys(candidates):
+        try:
+            if is_model_cached(model) or (mc.embed_allow_download() and model == candidates[0]) \
+                    or backend == "fastembed":
+                return Embedder(model)
+        except Exception as exc:                       # missing weights, no network, bad ONNX
+            log.warning("embedding model %s unavailable (%s); trying next", model, exc)
+    log.warning("no embedding weights available: using the offline hashing embedder")
+    return HashingEmbedder()
 
 
 # ---------------------------------------------------------------------------
@@ -256,6 +391,16 @@ class KnowledgeStore:
         self.collection = collection
         self.glossary = load_glossary()
 
+    @classmethod
+    def open_existing(cls, client, collection: str = settings.COLLECTION) -> "KnowledgeStore":
+        """Open an index built earlier (e.g. by the ingestor container) with the SAME embedder
+        it was built with, read from the points' payload. Querying a bge-m3 index with a hashing
+        vector would silently return garbage, so the embedder is never guessed."""
+        points, _ = client.scroll(collection, limit=1, with_payload=True)
+        if not points:
+            raise RuntimeError(f"collection {collection!r} is empty: run scripts/ingest.py")
+        return cls(client, get_embedder(points[0].payload.get("embedder") or None), collection)
+
     # ---- indexing ------------------------------------------------------------
     def rebuild(self, documents: list[dict]) -> int:
         """Recreate the collection and index every chunk. Returns the number of chunks.
@@ -289,7 +434,8 @@ class KnowledgeStore:
                     "doc_id", "title", "path", "format", "language", "domain", "state", "crop",
                     "version", "effective_from", "supersedes", "superseded_by", "is_current",
                     "extraction")}
-                payload.update(chunk_index=i, text=chunk)
+                payload.update(chunk_index=i, text=chunk,
+                               embedder=getattr(self.embedder, "name", "unknown"))
                 points.append(models.PointStruct(
                     id=str(uuid.uuid5(_POINT_NAMESPACE, f"{doc['doc_id']}:{i}")),
                     vector=vector, payload=payload))

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f43">
+  <title>KisanVaani</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>KisanVaani</h1>
+    <label class="lang">
+      <span class="sr-only">Language</span>
+      <select id="language" aria-label="Language">
+        <option value="auto">Auto</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="hi-en">Hinglish</option>
+        <option value="mr">मराठी</option>
+        <option value="te">తెలుగు</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </label>
+  </header>
+
+  <section class="identity" aria-label="Signed in as">
+    <div class="roles" role="radiogroup" aria-label="Role">
+      <button type="button" class="role active" data-role="farmer" role="radio" aria-checked="true">Farmer</button>
+      <button type="button" class="role" data-role="field_officer" role="radio" aria-checked="false">Field Officer</button>
+      <button type="button" class="role" data-role="expert" role="radio" aria-checked="false">Expert</button>
+    </div>
+    <form id="login" class="login">
+      <input id="user-id" placeholder="ID e.g. F0001" autocomplete="off" required aria-label="User ID">
+      <input id="district" placeholder="District (optional)" autocomplete="off" aria-label="District">
+      <button type="submit">Use</button>
+    </form>
+    <p id="who" class="who" aria-live="polite">Not signed in</p>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="chat" role="tab" aria-selected="true">Ask</button>
+    <button type="button" class="tab" data-tab="queue" role="tab" aria-selected="false">Expert queue <span id="queue-count" class="count"></span></button>
+  </nav>
+
+  <main>
+    <section id="chat" class="panel active" role="tabpanel">
+      <ol id="messages" class="messages" aria-live="polite"></ol>
+    </section>
+    <section id="queue" class="panel" role="tabpanel" hidden>
+      <div class="queue-head">
+        <select id="queue-status" aria-label="Status">
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+          <option value="">All</option>
+        </select>
+        <button type="button" id="queue-refresh">Refresh</button>
+      </div>
+      <ol id="queue-list" class="queue-list"></ol>
+    </section>
+  </main>
+
+  <footer class="composer" id="composer">
+    <div id="attachment" class="attachment" hidden>
+      <img id="photo-preview" alt="Leaf photo to send">
+      <audio id="rec-preview" controls hidden></audio>
+      <button type="button" id="clear-attachment" aria-label="Remove attachment">✕</button>
+    </div>
+    <form id="ask" class="ask">
+      <label class="icon-btn" title="Leaf photo">
+        <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+        <span aria-hidden="true">📷</span><span class="sr-only">Add leaf photo</span>
+      </label>
+      <button type="button" id="mic" class="icon-btn" title="Record voice" aria-pressed="false">
+        <span aria-hidden="true">🎤</span><span class="sr-only">Record voice</span>
+      </button>
+      <input id="text" placeholder="Ask about crops, prices, loans…" autocomplete="off" aria-label="Question">
+      <button type="submit" id="send" class="send">Send</button>
+    </form>
+    <p id="hint" class="hint"></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+:root {
+  --green: #1f6f43;
+  --green-soft: #e7f3ec;
+  --ink: #1d2320;
+  --muted: #5d6762;
+  --line: #d9e0dc;
+  --bg: #f6f8f7;
+  --warn: #9a5b00;
+  --warn-soft: #fff4e0;
+  --stop: #a32020;
+  --stop-soft: #fdeaea;
+  --radius: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari",
+    "Noto Sans Telugu", "Noto Sans Tamil", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-size: 16px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.topbar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--green); color: #fff;
+}
+.topbar h1 { font-size: 1.2rem; margin: 0; letter-spacing: .02em; }
+.topbar select { border: 0; border-radius: 8px; padding: 6px 8px; }
+
+.identity { padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+.roles { display: flex; gap: 6px; margin-bottom: 8px; }
+.role {
+  flex: 1; padding: 8px 4px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink); font-size: .9rem;
+}
+.role.active { background: var(--green); border-color: var(--green); color: #fff; }
+.login { display: flex; gap: 6px; }
+.login input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.login button { padding: 8px 14px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; }
+.who { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+.who.error { color: var(--stop); }
+
+.tabs { display: flex; background: #fff; border-bottom: 1px solid var(--line); }
+.tab { flex: 1; padding: 10px; border: 0; background: none; color: var(--muted); border-bottom: 3px solid transparent; }
+.tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+.count:not(:empty) { background: var(--stop); color: #fff; border-radius: 999px; padding: 0 7px; font-size: .75rem; }
+
+main { flex: 1; overflow-y: auto; padding-bottom: 150px; }
+.panel { padding: 12px 14px; }
+
+.messages, .queue-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 92%; padding: 10px 12px; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); white-space: pre-wrap; line-height: 1.45; }
+.msg.user { align-self: flex-end; background: var(--green-soft); border-color: #cbe5d5; }
+.msg.bot { align-self: flex-start; }
+.msg.bot.escalate, .msg.bot.block_and_escalate { border-left: 4px solid var(--warn); }
+.msg.bot.refuse, .msg.bot.block_or_correct, .msg.bot.refuse_and_refer { border-left: 4px solid var(--stop); }
+.msg img { display: block; max-width: 180px; border-radius: 10px; margin-top: 6px; }
+.msg audio { display: block; width: 100%; margin-top: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.badge { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: #eef1ef; color: var(--muted); border: 1px solid var(--line); }
+.badge.source { background: #eef4ff; color: #274a8a; border-color: #d3e0fb; }
+.badge.action { background: var(--green-soft); color: var(--green); border-color: #cbe5d5; }
+.badge.action.escalate, .badge.action.block_and_escalate { background: var(--warn-soft); color: var(--warn); border-color: #f3d9a8; }
+.badge.action.refuse, .badge.action.block_or_correct, .badge.action.refuse_and_refer { background: var(--stop-soft); color: var(--stop); border-color: #f1c4c4; }
+.ticket { margin-top: 8px; padding: 8px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: .85rem; }
+.transcript { font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+
+.queue-head { display: flex; gap: 8px; margin-bottom: 10px; }
+.queue-head select, .queue-head button { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.q-item { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.q-item h3 { margin: 0 0 4px; font-size: .95rem; }
+.q-item p { margin: 4px 0; white-space: pre-wrap; }
+.q-item .q-meta { font-size: .78rem; color: var(--muted); }
+.q-item form { display: flex; gap: 6px; margin-top: 8px; }
+.q-item textarea { flex: 1; min-height: 60px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.q-item form button { border: 0; border-radius: 10px; background: var(--green); color: #fff; padding: 0 14px; }
+.empty { color: var(--muted); text-align: center; padding: 30px 0; }
+
+.composer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
+  background: #fff; border-top: 1px solid var(--line);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.attachment { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.attachment img { height: 56px; border-radius: 8px; }
+.attachment audio { flex: 1; height: 36px; }
+.attachment button { border: 0; background: #eee; border-radius: 999px; width: 30px; height: 30px; }
+.ask { display: flex; gap: 6px; align-items: center; }
+.ask input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 1.2rem; }
+.icon-btn[aria-pressed="true"] { background: var(--stop); border-color: var(--stop); animation: pulse 1.2s infinite; }
+.send { height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--green); color: #fff; font-weight: 600; }
+.send:disabled { opacity: .5; }
+.hint { margin: 4px 4px 0; min-height: 1em; font-size: .78rem; color: var(--muted); }
+@keyframes pulse { 50% { opacity: .6; } }
+
+@media (min-width: 720px) {
+  body { max-width: 720px; margin: 0 auto; box-shadow: 0 0 0 1px var(--line); background: #fff; }
+  .composer { max-width: 720px; margin: 0 auto; }
+}

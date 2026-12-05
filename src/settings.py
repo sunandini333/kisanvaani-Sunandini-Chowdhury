@@ -31,9 +31,10 @@ QDRANT_PATH = Path(os.getenv("QDRANT_PATH", str(DATA_DIR / "qdrant")))
 COLLECTION = os.getenv("QDRANT_COLLECTION", "knowledge_chunks")
 
 # --- Embeddings --------------------------------------------------------------------
-# multilingual-e5 (XLM-RoBERTa based) covers hi, mr, te, ta and en. We run it through
+# Default BAAI/bge-m3 (fallbacks: multilingual-e5-large, then a hashing embedder; see
+# src/models_config.py and knowledge_store.get_embedder). Both run through
 # fastembed (ONNX Runtime): no PyTorch needed, deterministic on CPU.
-EMBED_MODEL = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-large")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
 # Model weights (~2 GB) live outside the Google-Drive-synced repo.
 EMBED_CACHE_DIR = Path(os.getenv("EMBED_CACHE_DIR", str(Path.home() / ".cache" / "fastembed")))
 

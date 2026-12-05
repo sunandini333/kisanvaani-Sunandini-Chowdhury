@@ -1,15 +1,47 @@
-# One command:  docker compose up --build
-#   db        PostgreSQL 16        (structured tables + hygiene flags + reconciliation view)
-#   vectordb  Qdrant 1.20          (multilingual knowledge chunks)
-#   ingestor  runs scripts/ingest.py once against both, then exits 0
-# Re-running is safe: ingestion rebuilds tables and the collection (idempotent).
+# One command:  docker compose up --build        then open http://localhost:8000
+#
+#   db              PostgreSQL 16     structured tables, hygiene flags, escalation queue
+#   vectordb        Qdrant 1.20       multilingual knowledge chunks
+#   ingestor        scripts/ingest.py once against both, then exits 0 (idempotent)
+#   rag-service     :8001  search over the index           (internal)
+#   vision-service  :8002  photo quality gate + classifier (internal)
+#   voice-service   :8003  Sarvam STT/TTS or offline mock  (internal)
+#   gateway         :8000  public API + web app; calls the three services over HTTP
+#
+# Keys and model choices come from .env (copy .env.example; optional — without keys every
+# model falls back offline). Fast start without the ~2.3 GB bge-m3 download:
+#     EMBED_BACKEND=hash docker compose up --build
+
+x-app: &app
+  build: .
+  image: kisanvaani-app:phase3
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - models:/models                       # embedding / vision weights, downloaded once
+
+x-app-env: &app-env
+  APP_FIXED_NOW: "2026-12-01T21:30:00+05:30"   # the data pack's fixed demo clock
+  DATABASE_URL: postgresql+psycopg://kisanvaani:kisanvaani@db:5432/kisanvaani
+  QDRANT_URL: http://vectordb:6333
+  EMBED_BACKEND: ${EMBED_BACKEND:-auto}
+  EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-m3}
+  EMBED_DOWNLOAD: ${EMBED_DOWNLOAD:-true}
+  EMBED_CACHE_DIR: /models
+
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 20s
 
 services:
   db:
     image: postgres:16.16-alpine
     environment:
       POSTGRES_USER: kisanvaani
-      POSTGRES_PASSWORD: kisanvaani          # local demo only; use a secret in any real deployment
+      POSTGRES_PASSWORD: kisanvaani          # local demo only; Secret Manager in terraform/
       POSTGRES_DB: kisanvaani
     ports:
       - "5432:5432"
@@ -27,26 +59,78 @@ services:
       - "6333:6333"
     volumes:
       - qdrant_data:/qdrant/storage
-    # The Qdrant image has no curl/wget for a healthcheck; scripts/ingest.py retries the
-    # connection for up to 60 s instead (see open_qdrant_client).
+    # No curl/wget in this image for a healthcheck; clients retry the connection for 60 s
+    # (src/knowledge_store.open_qdrant_client).
 
   ingestor:
-    build: .
+    <<: *app
     depends_on:
       db:
         condition: service_healthy
       vectordb:
         condition: service_started
     environment:
-      APP_FIXED_NOW: "2026-12-01T21:30:00+05:30"
-      DATABASE_URL: postgresql+psycopg://kisanvaani:kisanvaani@db:5432/kisanvaani
-      QDRANT_URL: http://vectordb:6333
-      EMBED_MODEL: intfloat/multilingual-e5-large
-      EMBED_CACHE_DIR: /models
-    volumes:
-      - models:/models                       # ~2 GB embedding model, downloaded once
+      <<: *app-env
     command: ["python", "scripts/ingest.py"]
     restart: "no"
+
+  rag-service:
+    <<: *app
+    depends_on:
+      ingestor:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+    command: ["uvicorn", "services.rag_service.app:app", "--host", "0.0.0.0", "--port", "8001"]
+    expose: ["8001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=4)"]
+      <<: *health
+
+  vision-service:
+    <<: *app
+    environment:
+      <<: *app-env
+      VISION_MODEL_PATH: ${VISION_MODEL_PATH:-/models/efficientnet_b0_plant.onnx}
+      VISION_LABELS_PATH: ${VISION_LABELS_PATH:-/models/efficientnet_b0_plant.labels.txt}
+    command: ["uvicorn", "services.vision_service.app:app", "--host", "0.0.0.0", "--port", "8002"]
+    expose: ["8002"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health', timeout=4)"]
+      <<: *health
+
+  voice-service:
+    <<: *app
+    environment:
+      <<: *app-env
+    command: ["uvicorn", "services.voice_service.app:app", "--host", "0.0.0.0", "--port", "8003"]
+    expose: ["8003"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health', timeout=4)"]
+      <<: *health
+
+  gateway:
+    <<: *app
+    depends_on:
+      ingestor:
+        condition: service_completed_successfully
+      rag-service:
+        condition: service_healthy
+      vision-service:
+        condition: service_healthy
+      voice-service:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      RAG_SERVICE_URL: http://rag-service:8001
+      VISION_SERVICE_URL: http://vision-service:8002
+      VOICE_SERVICE_URL: http://voice-service:8003
+    command: ["uvicorn", "services.gateway.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=4)"]
+      <<: *health
 
 volumes:
   pgdata:

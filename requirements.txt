@@ -16,5 +16,13 @@ fastembed==0.9.1                    # ONNX multilingual-e5 embeddings, no PyTorc
 pytesseract==0.3.13                 # needs the tesseract binary (apt tesseract-ocr / UB-Mannheim on Windows)
 pillow==13.0.0
 
+# Services + models (Phase 3)
+fastapi==0.141.1                    # gateway, rag-service, vision-service, voice-service
+uvicorn==0.52.4
+python-multipart==0.0.32            # multipart uploads (audio, leaf photos)
+pydantic==2.13.4
+httpx==0.28.1                       # Sarvam / Gemini / Groq / service-to-service calls; TestClient
+onnxruntime==1.32.0                 # EfficientNet-B0 leaf classifier (bge-m3 runs via fastembed)
+
 # Tests
 pytest==9.2.0

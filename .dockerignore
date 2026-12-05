@@ -6,3 +6,8 @@ reports
 AI_manual.log
 *.pdf
 !kisanvaani-data-pack/**/*.pdf
+.env
+.env.*
+!.env.example
+terraform
+models/*.onnx*

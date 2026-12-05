@@ -1,0 +1,130 @@
+# KisanVaani CI. Every job runs with CI=true: all models use their offline fallbacks
+# (hashing embedder, template LLM, mock STT, text-only TTS, colour-heuristic vision), so no
+# API key is needed, no network call is made and nothing multi-GB is downloaded.
+# Any failing safety, RBAC or eval test fails the build.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  KISANVAANI_OFFLINE: "true"
+  PYTHONUTF8: "1"
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Tesseract (OCR of the scanned 2025 circular)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: No secrets committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then echo "::error::.env is tracked"; exit 1; fi
+          if git grep -nE '(AIza[0-9A-Za-z_-]{30,}|gsk_[0-9A-Za-z]{20,}|sk_[0-9A-Za-z]{24,})' -- ':!*.md'; then
+            echo "::error::something that looks like an API key is committed"; exit 1
+          fi
+
+      - name: Safety + RBAC gate (Phase 2, 65 tests)
+        run: python -m pytest tests/test_safety.py -q
+
+      - name: Orchestrator, RBAC and escalation queue
+        run: python -m pytest tests/test_orchestrator.py -q
+
+      - name: Voice, vision, embeddings and LLM fallbacks
+        run: python -m pytest tests/test_vision_voice.py -q
+
+      - name: Services (gateway, rag, vision, voice)
+        run: python -m pytest tests/test_api.py -q
+
+      - name: Eval gate (78 questions, 6 languages)
+        run: python -m pytest tests/test_eval.py -q
+
+      - name: Full suite (nothing skipped, nothing left out)
+        run: python -m pytest -q -rs
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      EMBED_BACKEND: hash          # no bge-m3 download in CI
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config -q
+
+      - name: Build and start every service
+        run: |
+          docker compose up --build -d
+          # The one-shot ingestor exits 0 by design, so poll the gateway instead of --wait.
+          for i in $(seq 1 120); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q gateway)" 2>/dev/null)" = healthy ] && break
+            sleep 5
+          done
+          for svc in rag-service vision-service voice-service gateway; do
+            status=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q $svc)")
+            echo "$svc: $status"; [ "$status" = healthy ] || exit 1
+          done
+
+      - name: Every container reports healthy
+        run: |
+          docker compose ps
+          curl -fsS http://localhost:8000/health | tee /dev/stderr | grep -q '"status":"ok"'
+          for svc in rag-service:8001 vision-service:8002 voice-service:8003; do
+            name=${svc%%:*}; port=${svc##*:}
+            docker compose exec -T "$name" python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:$port/health', timeout=5).read().decode())"
+          done
+          test "$(docker compose ps -a ingestor --format '{{.ExitCode}}')" = "0"
+
+      - name: End-to-end question through the gateway
+        run: |
+          curl -fsS -X POST http://localhost:8000/chat \
+            -H 'Content-Type: application/json' -H 'X-User-Id: F0001' -H 'X-User-Role: farmer' \
+            -d '{"text":"What is the soybean price in Indore mandi?","language":"en"}' | tee /dev/stderr | grep -q '4,850'
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

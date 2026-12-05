@@ -29,7 +29,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from src import data_hygiene as dh  # noqa: E402
 from src import db, settings  # noqa: E402
 from src.extraction import extract_document  # noqa: E402
-from src.knowledge_store import Embedder, KnowledgeStore, load_manifest, open_qdrant_client  # noqa: E402
+from src.knowledge_store import KnowledgeStore, get_embedder, load_manifest, open_qdrant_client  # noqa: E402
 
 log = logging.getLogger("kisanvaani.ingest")
 
@@ -75,12 +75,12 @@ def main() -> int:
     if not args.skip_vectors:
         documents = extract_all_documents()
         client = open_qdrant_client()
-        store = KnowledgeStore(client, Embedder())
+        store = KnowledgeStore(client, get_embedder())
         n_chunks = store.rebuild(documents)
         db.write_document_registry(engine, registry_rows(documents))
         log.info("vector DB: %d documents, %d chunks in collection '%s' (%s), model %s",
                  len(documents), n_chunks, settings.COLLECTION,
-                 settings.QDRANT_URL or settings.QDRANT_PATH, settings.EMBED_MODEL)
+                 settings.QDRANT_URL or settings.QDRANT_PATH, store.embedder.name)
         client.close()
 
     log.info("ingestion complete in %.1fs", time.monotonic() - started)

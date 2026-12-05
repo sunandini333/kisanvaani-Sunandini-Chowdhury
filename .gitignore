@@ -1,3 +1,22 @@
 __pycache__/
 .pytest_cache/
 .venv/
+
+# Secrets: real keys live only in .env (template: .env.example)
+.env
+.env.*
+!.env.example
+
+# Local runtime state and model weights
+data/kisanvaani.db
+data/qdrant/
+models/*.onnx
+models/*.onnx_data
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+!terraform/example.tfvars
+terraform/.terraform.lock.hcl

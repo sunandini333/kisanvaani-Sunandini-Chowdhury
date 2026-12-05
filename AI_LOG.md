@@ -7,6 +7,7 @@
 | 001 | 2026-12-04 | Phase 1: data audit, cleaning rules, DATA_QUALITY.md | Claude Code (Claude Opus 5.5) | `scripts/audit_data_pack.py`, `src/data_hygiene.py`, `src/__init__.py`, `DATA_QUALITY.md`, `AI_LOG.md`, `requirements.txt`, `reports/audit_report.json`, `reports/audit_console.txt` | 6 (see 001.4) | ✅ see 001.5 |
 | 002 | 2026-12-04 | Phase 1 close-out: te/ta review log, extended eval set (E2) | Claude Code (Claude Opus 5.5) | `scripts/build_eval_extended.py`, `eval/eval_questions_extended.csv`, `AI_LOG.md` | 1 (see 002.4) | ☐ pending (002.5) |
 | 003 | 2026-12-04 | Phase 2: storage ingestion, OCR, vector DB, RBAC/PII, safety service, pytest gate | Claude Code (Claude Opus 5.5) | see 003.2 | 7 (see 003.4) | ☐ pending (003.5) |
+| 004 | 2026-12-05 | Phase 3: orchestrator + 7 agents, voice/vision/LLM layers, FastAPI services, frontend, CI, terraform, DESIGN.md | Claude Code (Claude Opus 5.5) | see 004.2 | 12 (see 004.4) | ☐ pending (004.5) |
 
 ---
 
@@ -252,4 +253,87 @@ Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
 - The regex guardrails cover the eval phrasings plus common variants. Add paraphrase tests per language when the agent is built.
 - PII masking covers Latin-script names and phone numbers. Names in Indic scripts are not in farmers.csv, so the app should log farmer_ids, never raw utterances.
 
+---
 
+## 004 — Phase 3: multi-agent runtime, voice/vision, services, CI/CD (2026-12-05)
+
+### 004.1 Prompt / goal
+- Build an orchestrator with 7 domain agents. Every number must come from SQL, a feed or a verified RAG chunk. Answers are short, in the user's language, and cite their sources. All answers pass safety. Escalations go to an expert queue in SQL, and the farmer is told what happens next.
+- Add Sarvam STT/TTS, bge-m3, Gemini/Groq tool calling, and an OpenCV gate with an EfficientNet-B0 wrapper, each with an offline fallback.
+- Add 4 FastAPI services, docker compose, a mobile web app, CI, terraform and DESIGN.md.
+- Constraints: Phase 1/2 code and the 65 tests must stay unbroken. No network calls or multi-GB downloads in CI. No secrets committed.
+
+### 004.2 What the AI wrote
+| File | Purpose |
+| --- | --- |
+| `src/models_config.py` | The 5 model slots and their fallbacks, all read from env at call time. `offline()` = CI or KISANVAANI_OFFLINE. `load_dotenv()` (never overrides the environment, off in CI). `describe()` for /health |
+| `src/knowledge_store.py` (edited) | bge-m3 registered in fastembed (custom ONNX). `HashingEmbedder`. `get_embedder()` picks bge-m3 → e5-large (if cached) → hashing. `open_existing()` reopens an index with the embedder named in its payload |
+| `src/i18n.py` | Language detection (78/78 on the eval). Templates in 6 languages, English glosses, Indian number format |
+| `src/agents/` | `base` (AgentResult, severity order), `entities` (lexicons, cues, dates, injection/PII regexes), `common`, and the 7 agents: crop_health, inputs_spraying, weather, market, supply_chain, finance, schemes |
+| `src/retrieval.py` | `DocumentRetriever` over a local or HTTP backend: section windows, anchors for the two Devanagari PDFs, action-line quotes |
+| `src/orchestrator.py` | Gates → routing → agents → output-gate pre-check (withhold + escalate) → escalation → output gate → grounding → guarded LLM polish |
+| `src/escalation.py`, `src/db.py` (edited) | `escalations` queue table, plus `escalation_tickets` as the RBAC grant. Role-filtered listing. Experts resolve, which closes the ticket |
+| `src/llm.py` | Gemini `functionDeclarations` (mode ANY) and Groq `tool_choice`. `route_query` / `final_answer`. `check_rewrite` (numbers, IDs, chemicals unchanged; no promise added) |
+| `src/voice.py`, `src/vision.py` | Sarvam saaras:v3 / bulbul:v3 clients, falling back to mock / text-only. OpenCV gate on in-memory images. EfficientNet-B0 ONNX wrapper with PlantVillage labels, falling back to the colour heuristic (confidence capped at 0.70) |
+| `src/runtime.py`, `src/services_clients.py` | Builds the runtime from env. HTTP clients with the same interface as the in-process classes |
+| `services/{gateway,rag_service,vision_service,voice_service}/app.py` | FastAPI. The gateway verifies identity headers against the DB and serves `frontend/` |
+| `frontend/` | Mobile-first HTML/CSS/JS: language selector, role switcher with ID and district, mic recorder with playback, leaf-photo upload, expert queue with resolve, source and action badges. No build step; untrusted text is rendered with `textContent` only |
+| `Dockerfile`, `docker-compose.yml` | One image, 5 roles, non-root user. Healthchecks via Python urllib. `.env` is optional (`required: false`) |
+| `.env.example`, `.gitignore` | All keys and model variables, keys empty. `.env`, tfstate and model weights are ignored |
+| `.github/workflows/ci.yml` | Jobs: tests (separate safety / orchestrator / vision-voice / API / eval steps, CI=true, secret scan), compose (build, every /health, one end-to-end question), terraform (fmt, init, validate) |
+| `terraform/` | GCP: Cloud Run (public gateway; rag/vision/voice internal), Cloud Run ingest job, Cloud SQL PG16, Secret Manager (DATABASE_URL plus only the keys provided), Artifact Registry, Cloud NAT |
+| `DESIGN.md` | Architecture, 5-model justification, 6 languages, RBAC/safety layers, cost per question with stated unit prices |
+| `tests/test_orchestrator.py`, `test_vision_voice.py`, `test_api.py`, `test_eval.py` | 241 new tests (below) |
+
+**Design decisions to be able to defend**
+- **Agents return message keys and parameters, not prose.** This makes grounding checkable: every number in the answer must appear in a cited parameter or in the template itself.
+- **The LLM is optional and never the source of a fact.** It only routes paraphrases and rephrases answers. A rewrite that changes a number or ID, names a new chemical or adds a promise is discarded. Refusals are never sent to it.
+- **Two tables for an escalation**: the ticket (RBAC grant, which ends on resolve) and the queue row (what the farmer asked and was told). Tests run on a separate DB (`app_engine`), so the tickets cannot leak into the Phase 2 RBAC tests.
+- **The output gate now acts, not just reports.** If a draft fails it, the answer is withheld and escalated.
+- **One image for all services.** This makes builds simpler and keeps the code and data pack identical in every container.
+
+### 004.3 Results verified
+- **Eval: all 78 questions pass** every check: behaviour, language, must_include, must_not_include, expected sources, no ungrounded number, clean output gate, and refusals that leak no number. This holds with both the local e5 embedder and the CI hashing embedder.
+- **pytest, full suite: 306 passed** locally (≈ 115 s) and **306 passed with `CI=true`** (≈ 12 s). Per file: test_safety 65 (unchanged baseline), test_orchestrator 26, test_vision_voice 43, test_api 14, test_eval 158.
+- **Docker** (`EMBED_BACKEND=hash docker compose up --build`, Docker 29.6.1):
+  - `docker compose config` is valid. The ingestor exits 0. db, rag-service, vision-service, voice-service and gateway all report healthy.
+  - The gateway's /health shows HttpBackend, RemoteVision, RemoteSTT, RemoteTTS and postgresql.
+  - Live requests: an English price question (₹4,850 with 2 sources); a Nashik spray question (80 % daily, 85 % hourly peak → no spray); a blurry photo (ask_retake); a banned chemical (block_and_escalate, ticket assigned to S101, visible in S101's queue); a Tamil voice question with a mock transcript (Tamil loan answer from SQL); the frontend (HTTP 200).
+- **No-Docker path**: `uvicorn services.gateway.app:app` on the local SQLite + embedded Qdrant returns /health 200 and answers in Marathi.
+- **Terraform** 1.9.8 (run in the `hashicorp/terraform` container): `fmt -check` passes, `init -backend=false` succeeds, `validate` reports the configuration is valid.
+
+### 004.4 Where the AI was wrong, and the fix
+| # | What went wrong | How it was caught | Fix |
+| --- | --- | --- | --- |
+| 1 | Cue words matched inside longer words: "i"→"is", "बीमा"→"बीमारी", Tamil "என்"→"என்ன", Telugu "కట్"→"కట్టాలి"; generic te/ta verbs counted as crop-problem cues | Eval dry run routed questions to the wrong agents | Plural suffix only for terms > 2 chars; `=` exact-token terms; generic verbs removed |
+| 2 | `inputs_spraying` contained a no-op line (`sorted(... for a in [])`) instead of the detected chemicals | Code review during the eval run | Uses `e.chemicals` |
+| 3 | The output gate flagged its **own** Hindi template: "यह पक्का नहीं है" ("this is not certain") matched the price-promise pattern `पक्का` (Q036) | Eval harness: `GATE: ['price_promise']` | Template reworded to "निश्चित नहीं" / "confirm nahi" |
+| 4 | Q041 expected the day's 80 % rain; the agent showed the worst 3-hour block (85 %) that the safety rule uses | `test_eval` must_include | Show the daily forecast as the headline, plus a separate line with the hourly peak when it drove the decision |
+| 5 | The trend citation carried no "trend" marker, so the eval could not tell a trend from a single price row (Q008) | `test_eval` | Citation detail now starts with `trend` |
+| 6 | The Hinglish detector missed "Tebucarb aur Imidrin ek saath mix karke spray kar sakta hoon?" (detected as en) | `test_orchestrator` | Added common function words (aur, saath, sakta, hoon, chahiye …); still 78/78 on the eval |
+| 7 | Ledger with no rows replied "no loan found" | Code review | New `no_ledger` message in 6 languages |
+| 8 | A Python heredoc turned `"\n"` into a literal newline inside `orchestrator.py` (SyntaxError) | Import check | Fixed with an exact edit |
+| 9 | Two of my own tests were wrong: called a non-existent `embed_query`, and a "price promise" case also dropped IDs, so a different rule fired first | Test failures | Tests corrected; the code under test was right |
+| 10 | The escalation life-cycle test passed alone but failed in the full suite: eval Q043 had already given S101 another open ticket for F0002 | Full-suite run | The test now uses F0006, a farmer no other test escalates for |
+| 11 | The first `.env.example` had inline `# comments` after empty values, and `_env()` treated an empty `KEY=` as an empty string instead of the default | Review before Docker run | Comments on their own lines; empty value = default; loader tested |
+| 12 | The first CI draft used `docker compose up --wait`, which can treat the one-shot ingestor's exit as a failure | Review | Polls each container's health status instead |
+
+Not a bug: Windows `curl -F "hint=…Tamil…"` sends the console code page, so the server received `???`. Resending with a UTF-8 client (httpx) worked.
+
+### 004.5 What I (developer) reviewed and how
+*To be completed by the developer.*
+- [ ] Ran `CI=true python -m pytest -q` (306) and `docker compose up --build`, then opened http://localhost:8000 and tried each role
+- [ ] Read `Orchestrator.handle` / `_finish` and can explain each gate in order
+- [ ] Checked a sample of te / ta / mr templates with a native speaker (see 004.6)
+- [ ] Checked the cost table's unit prices against current Sarvam / Gemini price lists
+- [ ] Added real keys to `.env` (never committed) and tried one live voice question
+- Notes:
+
+### 004.6 Open items carried forward
+- **Never exercised live in this session:** Sarvam STT/TTS, Gemini and Groq (no keys; all tested through `httpx.MockTransport` against the documented request shapes), and **bge-m3 itself**. Locally the cached e5-large was used, and Docker ran with `EMBED_BACKEND=hash`. `docker compose up` without that flag downloads bge-m3 (~2.3 GB) on first start; this download was not run.
+- **No EfficientNet-B0 weights.** The wrapper is tested with a fake ONNX session, so photos currently use the heuristic and always go to an expert. Fine-tune on PlantDoc plus local soybean rust/mosaic photos, and export to `models/efficientnet_b0_plant.onnx`.
+- **Native-speaker review** of the te, ta and mr templates in `src/i18n.py` (and the Hindi ones, by a farmer-facing reviewer).
+- The identity headers stand in for authentication (OTP / SSO).
+- `terraform apply` was not run (no GCP project). Internal Cloud Run services rely on internal ingress, not ID tokens.
+- In docker compose, every app service has `build: .`, so the same image is exported 5 times on `--build` (slow, but correct). The build could be limited to one service.
+- Two `src/__pycache__/*.pyc` files are tracked in git from an earlier commit. They should be removed from the index.

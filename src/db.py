@@ -10,7 +10,7 @@ How a CSV becomes a SQL table
 3. The table is dropped and recreated with its primary key, then all rows are inserted.
    Drop + recreate makes ingestion idempotent: re-running gives the same database.
 
-App-owned tables (escalation_tickets) are created only if missing and are never dropped,
+App-owned tables (escalation_tickets, escalations) are created only if missing and are never dropped,
 because they hold data the app writes, not data derived from the pack.
 """
 
@@ -167,7 +167,30 @@ def app_tables(metadata: MetaData) -> dict[str, Table]:
         Column("extraction", Text, nullable=False),   # pymupdf / python-docx / markdown / ocr
         Column("chars", BigInteger), Column("chunks", BigInteger),
     )
-    return {"escalation_tickets": tickets, "knowledge_documents": documents}
+    # The expert queue: one row per hand-over, with what the farmer asked and what they were told.
+    # ticket_id links to escalation_tickets (the RBAC grant) when a farmer's records are involved.
+    escalations = Table(
+        "escalations", metadata,
+        Column("escalation_id", Text, primary_key=True),
+        Column("ticket_id", Text),                    # escalation_tickets.ticket_id or NULL
+        Column("asked_by", Text, nullable=False),     # farmer_id or staff_id
+        Column("asked_by_role", Text, nullable=False),
+        Column("farmer_id", Text),
+        Column("domain", Text, nullable=False),
+        Column("rule", Text, nullable=False),         # safety rule that caused the hand-over
+        Column("reason", Text),
+        Column("question", Text, nullable=False),
+        Column("language", Text, nullable=False),
+        Column("channel", Text, nullable=False),      # text / voice / photo
+        Column("answer_shown", Text),                 # what the farmer was told meanwhile
+        Column("assigned_to", Text),                  # expert staff_id
+        Column("status", Text, nullable=False),       # open / resolved
+        Column("created_at", DateTime(timezone=True), nullable=False),
+        Column("resolved_at", DateTime(timezone=True)),
+        Column("resolved_by", Text),
+        Column("resolution", Text),
+    )
+    return {"escalation_tickets": tickets, "knowledge_documents": documents, "escalations": escalations}
 
 
 # ---------------------------------------------------------------------------
@@ -193,7 +216,7 @@ def ingest_structured(engine: Engine, structured_dir=dh.STRUCTURED_DIR) -> dict[
         # App tables: create if missing, never drop (they hold app-written data).
         app_meta = MetaData()
         app = app_tables(app_meta)
-        app_meta.create_all(conn, tables=[app["escalation_tickets"]], checkfirst=True)
+        app_meta.create_all(conn, tables=[app["escalation_tickets"], app["escalations"]], checkfirst=True)
     return {name: len(df) for name, df in frames.items()}
 
 
