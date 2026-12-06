@@ -4,6 +4,10 @@ KisanVaani is a voice- and vision-first agricultural assistant built for a multi
 
 **this is just a proposed architecture and my thought process becasue it may change while progressing with the project as I have laptop RAM constraints.**
 
+
+as per 6th December timeline the test and orchestrator testing is done : 
+![alt text](image-1.png)
+
 This repository implements a **deterministic data-hygiene, hybrid RAG + relational SQL storage, RBAC/PII enforcement, and non-LLM safety architecture** designed to operate reliably on noisy synthetic cooperative records, multi-script policy documents, scanned circulars, and live weather/market feeds.
 
 ---
