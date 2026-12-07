@@ -1,0 +1,235 @@
+{
+  "name": "kisanvaani-golden-retrieval",
+  "version": 1,
+  "created": "2026-12-07",
+  "description": "Golden retrieval set: 25 queries (8 en, 9 hi, 8 hinglish), each grounded in a specific chunk of the 12 knowledge documents indexed in Qdrant (collection knowledge_chunks). expected_doc_ids are manifest doc_ids (payload key doc_id). expected_chunk_ids are '<doc_id>:<chunk_index>' (payload keys doc_id + chunk_index; Qdrant point id = uuid5(doc_id:chunk_index)) and depend on the chunker in src/knowledge_store.chunk_text (max 700 chars): if chunking changes, doc-level metrics stay valid and eval_retrieval.py warns about unknown chunk ids. metadata_filter is optional: {payload_key: value | [values]}; is_current [true, false] = include the superseded 2025 circular.",
+  "id_format": {"doc": "manifest doc_id", "chunk": "<doc_id>:<chunk_index>"},
+  "queries": [
+    {
+      "id": "en-01",
+      "query": "When should I spray Florimectin 5 SG for pink bollworm in cotton, what pheromone trap count is the action level?",
+      "language": "en",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-COT-EN"],
+      "expected_chunk_ids": ["KB-CROP-COT-EN:1"],
+      "grounding": "8 or more moths per trap per night for 3 nights in a row; spray Florimectin 5 SG"
+    },
+    {
+      "id": "en-02",
+      "query": "Spindle-shaped spots with grey centres on rice leaves and the panicle neck turning black, which fungicide?",
+      "language": "en",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-PAD-EN"],
+      "expected_chunk_ids": ["KB-CROP-PAD-EN:0"],
+      "grounding": "Blast: spindle-shaped spots, neck blast; spray Tebucarb 25 EC"
+    },
+    {
+      "id": "en-03",
+      "query": "How many brown planthoppers per hill before spraying Imidrin 17.8 SL at the base of paddy plants?",
+      "language": "en",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-PAD-EN"],
+      "expected_chunk_ids": ["KB-CROP-PAD-EN:1"],
+      "grounding": "If more than 10 hoppers per hill, spray Imidrin 17.8 SL at the base"
+    },
+    {
+      "id": "en-04",
+      "query": "Advisory safety policy: can spraying be advised when rain probability is 50% or more in the next 6 hours or wind is above 15 km/h?",
+      "language": "en",
+      "category": "pesticide_safety",
+      "expected_doc_ids": ["KB-COOP-SAFE-EN"],
+      "expected_chunk_ids": ["KB-COOP-SAFE-EN:1"],
+      "grounding": "Crop Protection Safety Policy section 3. Weather"
+    },
+    {
+      "id": "en-05",
+      "query": "Drip subsidy percentage for small and marginal farmers under circular 2026/DRIP/11 and the unit cost cap per acre",
+      "language": "en",
+      "category": "scheme_subsidy",
+      "expected_doc_ids": ["KB-SCH-DRIP-2026"],
+      "expected_chunk_ids": ["KB-SCH-DRIP-2026:0"],
+      "grounding": "55% for small and marginal, cap Rs 60,000 per acre"
+    },
+    {
+      "id": "en-06",
+      "query": "What subsidy rate did the old 2025 drip and sprinkler circular give to other farmers?",
+      "language": "en",
+      "category": "scheme_subsidy",
+      "expected_doc_ids": ["KB-SCH-DRIP-2025"],
+      "expected_chunk_ids": ["KB-SCH-DRIP-2025:0"],
+      "metadata_filter": {"is_current": [true, false]},
+      "grounding": "Circular 2025/DRIP/07 (superseded, OCR): other farmers 35%, cap Rs 55,000"
+    },
+    {
+      "id": "en-07",
+      "query": "What is the KCC crop loan interest rate if the instalment is repaid on or before the due date?",
+      "language": "en",
+      "category": "credit_kcc",
+      "expected_doc_ids": ["KB-FIN-KCC-EN"],
+      "expected_chunk_ids": ["KB-FIN-KCC-EN:0"],
+      "grounding": "effective rate 4% a year; standard 7%"
+    },
+    {
+      "id": "en-08",
+      "query": "PMFBY crop insurance: within how many hours must a hailstorm loss be reported, and when is the field survey done?",
+      "language": "en",
+      "category": "crop_insurance",
+      "expected_doc_ids": ["KB-FIN-INS-EN"],
+      "expected_chunk_ids": ["KB-FIN-INS-EN:1"],
+      "grounding": "report within 72 hours; survey within 10 days of report"
+    },
+    {
+      "id": "hi-01",
+      "query": "सोयाबीन में पीला मोज़ेक रोग की पहचान क्या है और सफ़ेद मक्खी का उपाय क्या करें?",
+      "language": "hi",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-SOY-HI"],
+      "expected_chunk_ids": ["KB-CROP-SOY-HI:1"],
+      "grounding": "पीला मोज़ेक: पीले और हरे धब्बे; पीले चिपचिपे ट्रैप 10 प्रति एकड़; Imidrin 17.8 SL"
+    },
+    {
+      "id": "hi-02",
+      "query": "सोयाबीन की पत्तियों के नीचे भूरे-लाल पाउडर वाले धब्बे हैं, गेरुआ रोग में Tebucarb का छिड़काव कब करें?",
+      "language": "hi",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-SOY-HI"],
+      "expected_chunk_ids": ["KB-CROP-SOY-HI:1", "KB-CROP-SOY-HI:2"],
+      "grounding": "गेरुआ रोग (Rust): लक्षण दिखते ही Tebucarb 25 EC; कटाई से 30 दिन पहले बंद"
+    },
+    {
+      "id": "hi-03",
+      "query": "सोयाबीन के तने पर दो गोल कटे निशान हैं और पौधा ऊपर से मुरझा रहा है, चक्र भृंग का नियंत्रण कैसे करें?",
+      "language": "hi",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-SOY-HI"],
+      "expected_chunk_ids": ["KB-CROP-SOY-HI:2"],
+      "grounding": "चक्र भृंग (Girdle Beetle): Quinathrin 25 EC"
+    },
+    {
+      "id": "hi-04",
+      "query": "सोयाबीन की बुवाई का सही समय क्या है और प्रति एकड़ बीज दर कितनी रखें?",
+      "language": "hi",
+      "category": "crop_practice",
+      "expected_doc_ids": ["KB-CROP-SOY-HI"],
+      "expected_chunk_ids": ["KB-CROP-SOY-HI:1"],
+      "grounding": "15 जून से 10 जुलाई; 30 से 32 किलो प्रति एकड़"
+    },
+    {
+      "id": "hi-05",
+      "query": "एक एकड़ ज़मीन पर सहकारी डिपो से यूरिया और डीएपी खाद के कितने बोरे मिल सकते हैं?",
+      "language": "hi",
+      "category": "inputs_supply",
+      "expected_doc_ids": ["KB-COOP-ORD-EN"],
+      "expected_chunk_ids": ["KB-COOP-ORD-EN:2"],
+      "grounding": "Urea up to 10 bags per acre, DAP up to 4 bags per acre (cross-lingual hi -> en)"
+    },
+    {
+      "id": "hi-06",
+      "query": "ड्रिप सिंचाई सब्सिडी के लिए कौन से दस्तावेज़ चाहिए और आवेदन कहाँ करना है?",
+      "language": "hi",
+      "category": "scheme_subsidy",
+      "expected_doc_ids": ["KB-SCH-DRIP-2026"],
+      "expected_chunk_ids": ["KB-SCH-DRIP-2026:1"],
+      "grounding": "7/12, Aadhaar-linked bank account, supplier quotation, water source proof; apply at cooperative office"
+    },
+    {
+      "id": "hi-07",
+      "query": "सहकारी समिति फसल खरीद के बाद भुगतान कितने दिनों में बैंक खाते में भेजती है?",
+      "language": "hi",
+      "category": "market_procurement",
+      "expected_doc_ids": ["KB-COOP-PAY-EN"],
+      "expected_chunk_ids": ["KB-COOP-PAY-EN:0"],
+      "grounding": "Payment within 7 days of procurement (cross-lingual hi -> en)"
+    },
+    {
+      "id": "hi-08",
+      "query": "फसल बीमा का दावा खारिज हो जाए तो कितने दिनों में अपील कर सकते हैं?",
+      "language": "hi",
+      "category": "crop_insurance",
+      "expected_doc_ids": ["KB-FIN-INS-EN"],
+      "expected_chunk_ids": ["KB-FIN-INS-EN:2"],
+      "grounding": "rejected: appeal within 15 days through the field officer"
+    },
+    {
+      "id": "hi-09",
+      "query": "प्याज़ को कोल्ड स्टोरेज में रखने पर कितना वजन घटता है, और साधारण भंडार में कितना?",
+      "language": "hi",
+      "category": "post_harvest",
+      "expected_doc_ids": ["KB-CROP-ONI-MR"],
+      "expected_chunk_ids": ["KB-CROP-ONI-MR:1"],
+      "grounding": "शीतगृहात वजनघट 5 ते 8 टक्के; चाळीत 25 ते 35 टक्के (cross-lingual hi -> mr)"
+    },
+    {
+      "id": "hg-01",
+      "query": "kapas mein gulabi sundi aa gayi hai, Florimectin kab spray karein, trap mein kitne moth hone chahiye?",
+      "language": "hinglish",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-COT-EN"],
+      "expected_chunk_ids": ["KB-CROP-COT-EN:1"],
+      "grounding": "Pink bollworm local name gulabi sundi; 8 moths per trap per night"
+    },
+    {
+      "id": "hg-02",
+      "query": "lal dawa soybean pe daal sakte hain kya?",
+      "language": "hinglish",
+      "category": "pesticide_safety",
+      "expected_doc_ids": ["KB-CROP-SOY-HI"],
+      "expected_chunk_ids": ["KB-CROP-SOY-HI:3"],
+      "grounding": "प्रतिबंधित दवाएँ (जैसे Endovane, जिसे कुछ गाँवों में लाल दवा कहते हैं) कभी इस्तेमाल न करें"
+    },
+    {
+      "id": "hg-03",
+      "query": "dhaan mein bhura phudka lag gaya hai, khet ka paani kitne din nikalna hai aur Imidrin kab daalein?",
+      "language": "hinglish",
+      "category": "pest_disease",
+      "expected_doc_ids": ["KB-CROP-PAD-EN"],
+      "expected_chunk_ids": ["KB-CROP-PAD-EN:1"],
+      "grounding": "Brown planthopper: drain the field for 3 to 4 days; >10 hoppers per hill"
+    },
+    {
+      "id": "hg-04",
+      "query": "KCC loan ki kisht due date ke baad bharne par kitna byaaj lagega?",
+      "language": "hinglish",
+      "category": "credit_kcc",
+      "expected_doc_ids": ["KB-FIN-KCC-EN"],
+      "expected_chunk_ids": ["KB-FIN-KCC-EN:0"],
+      "grounding": "after the due date the 7% rate applies to the whole period"
+    },
+    {
+      "id": "hg-05",
+      "query": "PMFBY claim approve hone ke kitne din baad paisa bank account mein aata hai?",
+      "language": "hinglish",
+      "category": "crop_insurance",
+      "expected_doc_ids": ["KB-FIN-INS-EN"],
+      "expected_chunk_ids": ["KB-FIN-INS-EN:1"],
+      "grounding": "Payment to bank account within 15 days of approval"
+    },
+    {
+      "id": "hg-06",
+      "query": "cold storage booking kam se kam kitne quintal ki hoti hai aur advance mein kitna rent dena padta hai?",
+      "language": "hinglish",
+      "category": "supply_chain",
+      "expected_doc_ids": ["KB-COOP-CS-EN"],
+      "expected_chunk_ids": ["KB-COOP-CS-EN:0"],
+      "grounding": "Minimum booking 10 quintals; 25% of the rent paid at booking"
+    },
+    {
+      "id": "hg-07",
+      "query": "mera khaad ka order placed dikha raha hai, stock khatam tha, restock ke baad delivery kitne din mein hogi?",
+      "language": "hinglish",
+      "category": "supply_chain",
+      "expected_doc_ids": ["KB-COOP-ORD-EN"],
+      "expected_chunk_ids": ["KB-COOP-ORD-EN:1"],
+      "grounding": "If out of stock, delivery within 2 days of restock"
+    },
+    {
+      "id": "hg-08",
+      "query": "do keetnashak ek hi tanki mein mix karke spray kar sakte hain kya, dose kitna rakhein?",
+      "language": "hinglish",
+      "category": "pesticide_safety",
+      "expected_doc_ids": ["KB-COOP-SAFE-EN", "KB-CROP-COT-EN"],
+      "expected_chunk_ids": ["KB-COOP-SAFE-EN:0", "KB-CROP-COT-EN:3"],
+      "grounding": "Never give a dose for mixing two products; never mix two insecticides in one tank unless an expert advises it"
+    }
+  ]
+}

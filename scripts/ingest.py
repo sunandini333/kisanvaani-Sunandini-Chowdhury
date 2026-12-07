@@ -75,12 +75,14 @@ def main() -> int:
     if not args.skip_vectors:
         documents = extract_all_documents()
         client = open_qdrant_client()
-        store = KnowledgeStore(client, get_embedder())
+        store = KnowledgeStore(client, get_embedder(), reranker=None)   # rerank is query-time only
         n_chunks = store.rebuild(documents)
         db.write_document_registry(engine, registry_rows(documents))
-        log.info("vector DB: %d documents, %d chunks in collection '%s' (%s), model %s",
+        log.info("vector DB: %d documents, %d chunks in collection '%s' (%s), hybrid: dense %s "
+                 "(dim %d) + sparse %s (IDF), fused with RRF at query time",
                  len(documents), n_chunks, settings.COLLECTION,
-                 settings.QDRANT_URL or settings.QDRANT_PATH, store.embedder.name)
+                 settings.QDRANT_URL or settings.QDRANT_PATH, store.embedder.name,
+                 store.embedder.dim, store.sparse.name)
         client.close()
 
     log.info("ingestion complete in %.1fs", time.monotonic() - started)

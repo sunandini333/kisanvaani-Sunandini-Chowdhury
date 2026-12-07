@@ -69,8 +69,10 @@ def create_app(store=None) -> FastAPI:
         if s is None:
             return JSONResponse({"status": "error" if state["error"] else "starting", "service": "rag",
                                  "error": state["error"]}, status_code=503)
+        d = s.describe()
         return {"status": "ok", "service": "rag", "collection": s.collection, "embedder": s.embedder.name,
-                "points": s.client.count(s.collection).count}
+                "search_mode": d["mode"], "sparse": d["sparse"], "fusion": d["fusion"],
+                "reranker": d["reranker"] or "off", "points": s.client.count(s.collection).count}
 
     @app.post("/search")
     def search(req: SearchRequest):

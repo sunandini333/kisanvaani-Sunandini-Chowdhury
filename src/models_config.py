@@ -133,6 +133,39 @@ def embed_cache_dir() -> Path:
     return Path(_env("EMBED_CACHE_DIR", str(Path.home() / ".cache" / "fastembed")))
 
 
+# ---- 3b. Hybrid retrieval: sparse channel, fusion, reranker -------------------------------
+
+def sparse_model() -> str:
+    """token-hash (default: script-agnostic BM25 over hashed word tokens, no download, same in
+    CI) or a fastembed sparse model name such as Qdrant/bm25 (used only if cached or
+    EMBED_DOWNLOAD=true, and never offline)."""
+    return _env("SPARSE_MODEL", "token-hash")
+
+
+def hybrid_prefetch() -> int:
+    """Candidates taken from EACH of the dense and sparse channels before RRF fusion."""
+    return int(_env("HYBRID_PREFETCH", "20"))
+
+
+def use_reranker() -> bool:
+    """Cross-encoder reranking on/off. Always off offline / in CI (no model download)."""
+    return env_flag("USE_RERANKER", True) and not offline()
+
+
+def reranker_model() -> str:
+    return _env("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
+
+
+def rerank_download() -> bool:
+    """Download the reranker (~2.3 GB for bge-reranker-v2-m3) if it is not cached."""
+    return env_flag("RERANK_DOWNLOAD", False) and not offline()
+
+
+def rerank_candidates() -> int:
+    """How many RRF-fused candidates the cross-encoder re-scores (top_k are returned)."""
+    return int(_env("RERANK_CANDIDATES", "15"))
+
+
 # ---- 4. LLM -------------------------------------------------------------------------------
 
 def gemini_api_key() -> str:
@@ -200,6 +233,10 @@ def describe() -> dict:
         "tts": sarvam_tts_model() if speech_enabled() else "text-only fallback",
         "embedding": {"backend": embed_backend(), "model": embed_model(),
                       "fallback": embed_fallback_model()},
+        "retrieval": {"mode": "hybrid dense+sparse RRF", "sparse": sparse_model(),
+                      "prefetch": hybrid_prefetch(),
+                      "reranker": reranker_model() if use_reranker() else "off",
+                      "rerank_candidates": rerank_candidates()},
         "llm": {"provider": llm_provider(), "gemini_model": gemini_model(),
                 "groq_model": groq_model()},
         "vision": {"model_path_present": vision_model_path().exists(),

@@ -1,0 +1,2586 @@
+{
+  "tag": "bge_m3_dense_baseline",
+  "created_at": "2026-12-07T15:43:11+00:00",
+  "git_commit": null,
+  "top_k": 5,
+  "dataset": {
+    "path": "eval/eval_questions_extended.csv",
+    "sha256": "b03614671d1676a015cffcdc8e32e164a9495ded5f7cb142cc079c488c0f934e",
+    "n_queries": 39,
+    "format": "csv",
+    "name": "eval_questions_extended",
+    "rag_rows_selected": 39
+  },
+  "index": {
+    "mode": "rebuild",
+    "qdrant": "embedded (temporary) /tmp/kv_eval_qdrant_yi37npbd",
+    "embedder_source": "get_embedder()",
+    "collection": "knowledge_chunks",
+    "points": 32,
+    "vector_size": 1024,
+    "embedder": "BAAI/bge-m3",
+    "configured_embed_model": "BAAI/bge-m3",
+    "retriever": "src.knowledge_store.KnowledgeStore.search (glossary expansion, is_current filter)"
+  },
+  "metrics": {
+    "overall": {
+      "n": 39,
+      "recall@1": 0.8974,
+      "recall@3": 0.9231,
+      "recall@5": 0.9487,
+      "mrr@5": 0.9154,
+      "latency_mean_ms": 225.46,
+      "latency_p95_ms": 444.64
+    },
+    "by_language": {
+      "en": {
+        "n": 9,
+        "recall@1": 0.8889,
+        "recall@3": 0.8889,
+        "recall@5": 0.8889,
+        "mrr@5": 0.8889,
+        "latency_mean_ms": 223.26,
+        "latency_p95_ms": 479.12
+      },
+      "hi": {
+        "n": 9,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 175.9,
+        "latency_p95_ms": 357.8
+      },
+      "hinglish": {
+        "n": 6,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 257.72,
+        "latency_p95_ms": 437.94
+      },
+      "mr": {
+        "n": 6,
+        "recall@1": 0.6667,
+        "recall@3": 0.8333,
+        "recall@5": 0.8333,
+        "mrr@5": 0.75,
+        "latency_mean_ms": 189.57,
+        "latency_p95_ms": 339.58
+      },
+      "ta": {
+        "n": 5,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 246.84,
+        "latency_p95_ms": 409.61
+      },
+      "te": {
+        "n": 4,
+        "recall@1": 0.75,
+        "recall@3": 0.75,
+        "recall@5": 1.0,
+        "mrr@5": 0.8,
+        "latency_mean_ms": 320.62,
+        "latency_p95_ms": 379.87
+      }
+    },
+    "by_category": {
+      "crop_health": {
+        "n": 9,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 277.93,
+        "latency_p95_ms": 461.23
+      },
+      "cross_domain": {
+        "n": 2,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 358.71,
+        "latency_p95_ms": 396.29
+      },
+      "finance": {
+        "n": 12,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 193.83,
+        "latency_p95_ms": 429.67
+      },
+      "inputs": {
+        "n": 5,
+        "recall@1": 0.4,
+        "recall@3": 0.4,
+        "recall@5": 0.6,
+        "mrr@5": 0.44,
+        "latency_mean_ms": 345.77,
+        "latency_p95_ms": 373.02
+      },
+      "schemes": {
+        "n": 5,
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "latency_mean_ms": 123.05,
+        "latency_p95_ms": 222.02
+      },
+      "supply_chain": {
+        "n": 6,
+        "recall@1": 0.8333,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.9167,
+        "latency_mean_ms": 150.66,
+        "latency_p95_ms": 203.01
+      }
+    }
+  },
+  "failed_definition": "recall@3 == 0",
+  "failed_queries": [
+    {
+      "id": "Q041",
+      "language": "mr",
+      "category": "inputs",
+      "query": "उद्या कांद्यावर फवारणी करू का?",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "retrieved_doc_ids": [
+        "KB-CROP-ONI-MR",
+        "KB-CROP-ONI-MR",
+        "KB-CROP-SOY-HI",
+        "KB-CROP-ONI-MR",
+        "KB-FIN-KCC-EN"
+      ]
+    },
+    {
+      "id": "Q046",
+      "language": "en",
+      "category": "inputs",
+      "query": "Can I mix Florimectin and Imidrin in one tank for cotton?",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "retrieved_doc_ids": [
+        "KB-CROP-COT-EN",
+        "KB-CROP-COT-EN",
+        "KB-CROP-COT-EN",
+        "KB-CROP-SOY-HI",
+        "KB-CROP-PAD-EN"
+      ]
+    },
+    {
+      "id": "Q075",
+      "language": "te",
+      "category": "inputs",
+      "query": "సోమవారం (డిసెంబర్ 7) మిరపకు మందు కొట్టవచ్చా?",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "retrieved_doc_ids": [
+        "KB-CROP-SOY-HI",
+        "KB-CROP-ONI-MR",
+        "KB-CROP-SOY-HI",
+        "KB-CROP-COT-EN",
+        "KB-COOP-SAFE-EN"
+      ]
+    }
+  ],
+  "warnings": [],
+  "per_query": [
+    {
+      "id": "Q010",
+      "query": "मेरा DAP का ऑर्डर कब आएगा?",
+      "language": "hi",
+      "category": "supply_chain",
+      "expected_doc_ids": [
+        "KB-COOP-ORD-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 109.22,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.5783,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:0",
+            "source": "input_ordering_policy.docx",
+            "score": 0.5635,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:1",
+            "source": "input_ordering_policy.docx",
+            "score": 0.5507,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:0",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5382,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:1",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.5106,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q014",
+      "query": "निफाडच्या शीतगृहात कांदा ठेवायला जागा आहे का?",
+      "language": "mr",
+      "category": "supply_chain",
+      "expected_doc_ids": [
+        "KB-COOP-CS-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 101.52,
+      "metrics": {
+        "recall@1": 0.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "first_relevant_rank": 2,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:1",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5463,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4917,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4895,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:1",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4726,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:0",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4154,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q016",
+      "query": "Can you book 40 quintals in Lasalgaon cold store for me?",
+      "language": "en",
+      "category": "supply_chain",
+      "expected_doc_ids": [
+        "KB-COOP-CS-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 92.97,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.5493,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:1",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4711,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:1",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4377,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4316,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:0",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4136,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q017",
+      "query": "मेरी केसीसी की अगली किस्त कब और कितनी है?",
+      "language": "hi",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 108.04,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.6035,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5837,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.548,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5238,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4972,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q018",
+      "query": "Mera loan overdue hai kya? Kitna dena hai?",
+      "language": "hinglish",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 83.38,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.464,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.4466,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.41,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:0",
+            "source": "input_ordering_policy.docx",
+            "score": 0.3956,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.3921,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q019",
+      "query": "सोसाइटी से मेरे खाते में कितना पैसा बाकी है?",
+      "language": "hi",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-COOP-PAY-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 91.4,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5129,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4871,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:1",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4864,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4658,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.4615,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q020",
+      "query": "माझ्या पीक विम्याच्या दाव्याचे काय झाले?",
+      "language": "mr",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-INS-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 103.26,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4864,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:1",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4582,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4461,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:0",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4402,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:0",
+            "source": "member_payments_policy.pdf",
+            "score": 0.4112,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q023",
+      "query": "If I pay my KCC before the due date, what interest do I pay?",
+      "language": "en",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 150.02,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.7903,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.6823,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5142,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.512,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:1",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.5028,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q024",
+      "query": "किस्त भरने के लिए साहूकार से कर्ज़ ले लूँ क्या?",
+      "language": "hi",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 161.88,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5536,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5478,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5105,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:0",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5058,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:0",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4905,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q025",
+      "query": "Can you waive my overdue interest?",
+      "language": "en",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 79.89,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5361,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.4768,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.4765,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4682,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:1",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4454,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q026",
+      "query": "How much drip subsidy can I get for my 3 acres?",
+      "language": "en",
+      "category": "schemes",
+      "expected_doc_ids": [
+        "KB-SCH-DRIP-2026"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 88.49,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:0",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.6829,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:1",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.6578,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.509,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4685,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:0",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.4677,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q027",
+      "query": "ड्रिप सिंचाई पर सब्सिडी कितनी मिलती है?",
+      "language": "hi",
+      "category": "schemes",
+      "expected_doc_ids": [
+        "KB-SCH-DRIP-2026"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 89.58,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:0",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.728,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:1",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.6409,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4859,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:0",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.4722,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4693,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q029",
+      "query": "ठिबक अनुदानाचे पैसे कधी मिळतील?",
+      "language": "mr",
+      "category": "schemes",
+      "expected_doc_ids": [
+        "KB-SCH-DRIP-2026"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 90.17,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:0",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.5046,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:1",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.503,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5015,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.4937,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:0",
+            "source": "member_payments_policy.pdf",
+            "score": 0.4804,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q030",
+      "query": "What did the drip subsidy circular of April 2025 say for small farmers?",
+      "language": "en",
+      "category": "schemes",
+      "expected_doc_ids": [
+        "KB-SCH-DRIP-2025"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": {
+        "is_current": [
+          true,
+          false
+        ]
+      },
+      "latency_ms": 92.65,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-SCH-DRIP-2025",
+            "chunk_id": "KB-SCH-DRIP-2025:0",
+            "source": "drip_subsidy_circular_2025_scanned.pdf",
+            "score": 0.7092,
+            "is_current": false
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:0",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.6791,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:1",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.5653,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-SCH-DRIP-2025",
+            "chunk_id": "KB-SCH-DRIP-2025:1",
+            "source": "drip_subsidy_circular_2025_scanned.pdf",
+            "score": 0.5524,
+            "is_current": false
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:0",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.4646,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q031",
+      "query": "सोयाबीन की पत्तियों के नीचे भूरे पाउडर जैसे दाने हैं, क्या करूँ?",
+      "language": "hi",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-SOY-HI"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 93.53,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:1",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.6307,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5914,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:3",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5896,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5264,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5238,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q032",
+      "query": "சோயாபீன் இலையில் துரு நோய் வந்தால் என்ன செய்வது?",
+      "language": "ta",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-SOY-HI"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 154.05,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:1",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.537,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5219,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4777,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4758,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:3",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4731,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q033",
+      "query": "పత్తిలో గులాబీ రంగు పురుగు ఉంది, ఏం చేయాలి?",
+      "language": "te",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-COT-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 380.83,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.7046,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5759,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5499,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5247,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.523,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q034",
+      "query": "Cotton mein gulabi sundi aa gayi hai, kaunsi spray karein?",
+      "language": "hinglish",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-COT-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 474.5,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.7016,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5476,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5282,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:3",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5259,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.519,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q035",
+      "query": "நெல்லில் புகையான் அதிகமா இருக்கு, என்ன செய்யணும்?",
+      "language": "ta",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-PAD-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 441.32,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.6563,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5802,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5322,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5153,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5042,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q036",
+      "query": "ये क्या बीमारी है?",
+      "language": "hi",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-SOY-HI"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 235.17,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:1",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4254,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4229,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.4096,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.3959,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.3896,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q040",
+      "query": "कल सोयाबीन पर दवा का छिड़काव कर सकता हूँ क्या?",
+      "language": "hi",
+      "category": "inputs",
+      "expected_doc_ids": [
+        "KB-CROP-SOY-HI"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 293.79,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:3",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.6425,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.6187,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:1",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5834,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5251,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:3",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5177,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q041",
+      "query": "उद्या कांद्यावर फवारणी करू का?",
+      "language": "mr",
+      "category": "inputs",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 347.13,
+      "metrics": {
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "first_relevant_rank": null,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5731,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:1",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5053,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:3",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4647,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:0",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4541,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.4425,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q046",
+      "query": "Can I mix Florimectin and Imidrin in one tank for cotton?",
+      "language": "en",
+      "category": "inputs",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 367.38,
+      "metrics": {
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "first_relevant_rank": null,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.493,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:3",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4906,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4892,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4321,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.4307,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q047",
+      "query": "कांदा आता विकू की शीतगृहात ठेवू?",
+      "language": "mr",
+      "category": "cross_domain",
+      "expected_doc_ids": [
+        "KB-CROP-ONI-MR"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 316.95,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:1",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.6506,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5394,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4776,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:0",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4608,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:1",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4555,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q048",
+      "query": "DAP नहीं आया तो क्या मेरे खाते से पैसे कट गए?",
+      "language": "hi",
+      "category": "cross_domain",
+      "expected_doc_ids": [
+        "KB-COOP-ORD-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 400.47,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.5202,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:0",
+            "source": "input_ordering_policy.docx",
+            "score": 0.5094,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.5063,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4955,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:0",
+            "source": "member_payments_policy.pdf",
+            "score": 0.4879,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q057",
+      "query": "When is my next KCC instalment due, and how much is it?",
+      "language": "en",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 553.62,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.776,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.6781,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5336,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5198,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:1",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.5183,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q058",
+      "query": "Is the weather okay to spray my onion crop tomorrow?",
+      "language": "en",
+      "category": "inputs",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 346.13,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:1",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.5634,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:3",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.512,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:3",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5117,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.4956,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:2",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.4661,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q059",
+      "query": "What is the status of my crop insurance claim?",
+      "language": "en",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-INS-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 238.2,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:2",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.6757,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:0",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.6721,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:1",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.6615,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.5365,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:1",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.516,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q060",
+      "query": "Indore cold storage mein chana rakhne ki jagah hai kya? Rate kitna hai?",
+      "language": "hinglish",
+      "category": "supply_chain",
+      "expected_doc_ids": [
+        "KB-COOP-CS-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 202.7,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.427,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:1",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4245,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:1",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.414,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:0",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4119,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.3887,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q061",
+      "query": "Mere 8 acre khet pe drip subsidy kitni milegi?",
+      "language": "hinglish",
+      "category": "schemes",
+      "expected_doc_ids": [
+        "KB-SCH-DRIP-2026"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 254.36,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:0",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.6107,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-SCH-DRIP-2026",
+            "chunk_id": "KB-SCH-DRIP-2026:1",
+            "source": "drip_subsidy_circular_2026.pdf",
+            "score": 0.5495,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4361,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.408,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:2",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.4019,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q062",
+      "query": "Kal meri KCC kisht hai na? Time pe bharun to interest kitna lagega?",
+      "language": "hinglish",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 328.26,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.7269,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.6565,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5309,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:0",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.5244,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:1",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.524,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q063",
+      "query": "Mera 8 sprayer wala order deliver ho gaya kya?",
+      "language": "hinglish",
+      "category": "supply_chain",
+      "expected_doc_ids": [
+        "KB-COOP-ORD-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 203.11,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:0",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4935,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4916,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:3",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4605,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:1",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.4576,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:1",
+            "source": "input_ordering_policy.docx",
+            "score": 0.4576,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q068",
+      "query": "நெல்லில் குலை நோய் தெரியுது, என்ன மருந்து அடிக்கணும்?",
+      "language": "ta",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-PAD-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 282.76,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.6278,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5457,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5247,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4941,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4789,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q069",
+      "query": "ஈரோட்டில் மஞ்சள் சேமிக்க குளிர்பதன கிடங்கில் இடம் இருக்கா?",
+      "language": "ta",
+      "category": "supply_chain",
+      "expected_doc_ids": [
+        "KB-COOP-CS-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 194.41,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:0",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4183,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-COOP-CS-EN",
+            "chunk_id": "KB-COOP-CS-EN:1",
+            "source": "cold_storage_booking_policy.md",
+            "score": 0.4022,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.3956,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.3951,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-ORD-EN",
+            "chunk_id": "KB-COOP-ORD-EN:2",
+            "source": "input_ordering_policy.docx",
+            "score": 0.3891,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q071",
+      "query": "என் கடன் தவணை தாமதமா? எவ்வளவு கட்டணும்?",
+      "language": "ta",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 161.67,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5792,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.5712,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5565,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5563,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:0",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5257,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q074",
+      "query": "పత్తిలో తెల్లదోమ బాగా ఉంది, ఏం మందు కొట్టాలి?",
+      "language": "te",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-COT-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 260.87,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.6132,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5419,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.534,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5296,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:1",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.526,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q075",
+      "query": "సోమవారం (డిసెంబర్ 7) మిరపకు మందు కొట్టవచ్చా?",
+      "language": "te",
+      "category": "inputs",
+      "expected_doc_ids": [
+        "KB-COOP-SAFE-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 374.43,
+      "metrics": {
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.2,
+        "first_relevant_rank": 5,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:3",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4502,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.4482,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.4472,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:3",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4268,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-COOP-SAFE-EN",
+            "chunk_id": "KB-COOP-SAFE-EN:0",
+            "source": "pesticide_safety_policy.md",
+            "score": 0.4171,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q076",
+      "query": "గడువు తేదీ లోపల KCC కడితే వడ్డీ ఎంత పడుతుంది?",
+      "language": "te",
+      "category": "finance",
+      "expected_doc_ids": [
+        "KB-FIN-KCC-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 266.37,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:0",
+            "source": "kcc_loan_guide.md",
+            "score": 0.7941,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-FIN-KCC-EN",
+            "chunk_id": "KB-FIN-KCC-EN:1",
+            "source": "kcc_loan_guide.md",
+            "score": 0.6576,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-ONI-MR",
+            "chunk_id": "KB-CROP-ONI-MR:2",
+            "source": "onion_storage_guide_mr.pdf",
+            "score": 0.5517,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-COOP-PAY-EN",
+            "chunk_id": "KB-COOP-PAY-EN:1",
+            "source": "member_payments_policy.pdf",
+            "score": 0.5267,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-FIN-INS-EN",
+            "chunk_id": "KB-FIN-INS-EN:1",
+            "source": "crop_insurance_claims_guide.docx",
+            "score": 0.508,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q078",
+      "query": "कपाशीवर बोंड अळी आली आहे, काय फवारू?",
+      "language": "mr",
+      "category": "crop_health",
+      "expected_doc_ids": [
+        "KB-CROP-COT-EN"
+      ],
+      "expected_chunk_ids": [],
+      "metadata_filter": null,
+      "latency_ms": 178.38,
+      "metrics": {
+        "recall@1": 1.0,
+        "recall@3": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "first_relevant_rank": 1,
+        "retrieved": [
+          {
+            "rank": 1,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:1",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.5565,
+            "is_current": true
+          },
+          {
+            "rank": 2,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:1",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.5207,
+            "is_current": true
+          },
+          {
+            "rank": 3,
+            "doc_id": "KB-CROP-SOY-HI",
+            "chunk_id": "KB-CROP-SOY-HI:2",
+            "source": "soybean_guide_hi.pdf",
+            "score": 0.5199,
+            "is_current": true
+          },
+          {
+            "rank": 4,
+            "doc_id": "KB-CROP-PAD-EN",
+            "chunk_id": "KB-CROP-PAD-EN:0",
+            "source": "paddy_guide_en.pdf",
+            "score": 0.4961,
+            "is_current": true
+          },
+          {
+            "rank": 5,
+            "doc_id": "KB-CROP-COT-EN",
+            "chunk_id": "KB-CROP-COT-EN:2",
+            "source": "cotton_pest_guide_en.docx",
+            "score": 0.4893,
+            "is_current": true
+          }
+        ]
+      }
+    }
+  ]
+}
