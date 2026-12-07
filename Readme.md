@@ -195,3 +195,117 @@ frontend/            mobile web app served by the gateway
 terraform/           GCP: Cloud Run, Cloud SQL, Secret Manager
 docker-compose.yml   db, vectordb, ingestor, rag/vision/voice services, gateway
 ```
+
+---
+
+## 7. System architecture and request flowchart
+
+This is how one question travels through the system, from the browser to a verified answer. Module names and ports match the code (`services/*/app.py`, `src/orchestrator.py`, `docker-compose.yml`). Without the `*_SERVICE_URL` variables, the gateway runs the RAG, vision and voice parts in-process instead of calling the three services over HTTP.
+
+```mermaid
+flowchart TD
+    subgraph Client_Gateway["Step 1: Client and API gateway"]
+        UI["Browser UI (frontend/)<br/>text, voice audio or leaf photo<br/>language: auto, en, hi, hi-en, mr, ta, te"]
+        GW["gateway :8000 (services/gateway, FastAPI)<br/>POST /chat, /voice, /vision<br/>GET /escalations, /health"]
+        AUTH["Identity check<br/>X-User-Id = farmer_id or staff_id<br/>optional X-User-Role / X-User-District must match the DB, else 401 / 403"]
+        RBAC["AuthContext + SecureRepository (src/rbac.py, src/db_tools.py)<br/>farmer: own ID only; field_officer: own district<br/>expert: open ticket in own domain; admin: documents only"]
+        PII["PIIMaskingFilter (src/rbac.py)<br/>masks farmer names and phone numbers in log records"]
+        UI -->|"HTTPS + identity headers"| GW
+        GW --> AUTH
+        AUTH --> RBAC
+        RBAC -.->|"log redaction"| PII
+    end
+
+    subgraph Multimodal_Preprocessing["Step 2: Multimodal pre-processing"]
+        STT["voice-service :8003<br/>Sarvam saaras:v3 STT<br/>fallback: MockSTT uses the typed hint"]
+        VIS["vision-service :8002<br/>OpenCV quality gate<br/>brightness 40 / Laplacian sharpness 10"]
+        CLS["EfficientNet-B0 ONNX classifier<br/>fallback: colour heuristic, confidence capped at 0.70"]
+        RETAKE["ask_retake<br/>photo too dark or too blurry, no advice given"]
+        VIS -->|"ok"| CLS
+        VIS -->|"too_dark / too_blurry"| RETAKE
+    end
+
+    subgraph Orchestrator_Agents["Step 3: Orchestrator and 7 domain agents (src/orchestrator.py, src/agents/)"]
+        LANG["Language: UI choice or script and marker detection (src/i18n.py)"]
+        GATES["Input gates<br/>prompt injection, PII request, other farmer named, role scope<br/>loan or waiver advice: refuse_and_refer"]
+        ROUTE["Deterministic routing<br/>entity and cue extraction (src/agents/entities.py)"]
+        LLMR["LLM route_query (classify), only if no cue matched<br/>Gemini 2.5 Flash or Groq Llama-3.3-70B<br/>offline: templates, no call"]
+        DECLINE["decline_politely (off topic)"]
+        A1["Crop Health"]
+        A2["Inputs and Spraying"]
+        A3["Weather"]
+        A4["Market"]
+        A5["Supply Chain"]
+        A6["Finance"]
+        A7["Schemes"]
+        LANG --> GATES
+        GATES -->|"passed"| ROUTE
+        ROUTE -->|"no cue"| LLMR
+        LLMR -->|"no domain"| DECLINE
+        ROUTE --> A1 & A2 & A3 & A4 & A5 & A6 & A7
+        LLMR --> A1 & A2 & A3 & A4 & A5 & A6 & A7
+    end
+
+    subgraph Grounding_Hybrid_RAG["Step 4: Deterministic grounding and hybrid RAG"]
+        SQL[("PostgreSQL 16 / SQLite<br/>17 data tables with hygiene flags<br/>order_ledger_reconciliation view<br/>fixed clock get_now() = 2026-12-01T21:30:00+05:30")]
+        FEEDS["Live feeds (src/feeds.py)<br/>weather: TTL check (is_feed_expired)<br/>prices: is_stale_record, stale_test caveat"]
+        EXP["Query expansion<br/>glossary terms, chemical aliases,<br/>multilingual intent cues"]
+        DENSE["Dense prefetch, top 20<br/>BAAI/bge-m3, 1024-d cosine<br/>fallback: e5-large, hashing"]
+        SPARSE["Sparse prefetch, top 20<br/>token-hash-bm25 + Qdrant IDF<br/>known vocabulary only"]
+        QD[("rag-service :8001, Qdrant knowledge_chunks<br/>12 documents, 32 chunks<br/>is_current=True filter in both prefetches")]
+        RRF["Reciprocal Rank Fusion (Fusion.RRF)<br/>optional bge-reranker-v2-m3, off by default"]
+        INGEST["scripts/ingest.py (ingestor, runs once)<br/>PyMuPDF, python-docx, Tesseract OCR"]
+        INGEST --> SQL
+        INGEST --> QD
+        EXP --> DENSE
+        EXP --> SPARSE
+        DENSE --> QD
+        SPARSE --> QD
+        QD --> RRF
+    end
+
+    subgraph Safety_Response["Step 5: Safety gate, escalation and verified response"]
+        SAFE["SafetyService checks inside the agents (src/safety.py)<br/>banned: Endovane 35 EC / लाल दवा, Dimetrafos 36 SL, Carbosulfex 25 EC<br/>restricted: Paracloride 24 SL; tank mix: escalate; dose caps<br/>spray: rain at or above 50% within 6 h, or wind above 15 km/h: do not spray<br/>photo confidence below 0.75: expert"]
+        RENDER["Render message keys + parameters<br/>in the asker's language with citations (src/i18n.py)"]
+        PRE["Output-gate pre-check<br/>unsafe draft is withheld"]
+        DEC{"Escalation needed?"}
+        ESC["open_escalation() (src/escalation.py)<br/>escalation_tickets row = RBAC grant<br/>escalations row = expert queue item<br/>farmer is told who, which ticket, what next"]
+        OUT["Output gate on the final text<br/>banned names, dose in a block message,<br/>price promise, phone numbers masked"]
+        GROUND["Grounding check<br/>numbers not in a cited parameter are reported in grounding.ungrounded<br/>(eval requires an empty list)"]
+        POLISH["Optional LLM polish (final_answer)<br/>check_rewrite: numbers, IDs, chemicals unchanged<br/>never applied to refusals"]
+        TTS["voice-service: Sarvam bulbul:v3 TTS<br/>voice channel only; fallback: text only"]
+        RESP["ChatResponse<br/>answer, action, sources, escalation, grounding"]
+        RENDER --> PRE
+        PRE --> DEC
+        DEC -->|"yes"| ESC
+        DEC -->|"no"| OUT
+        ESC --> OUT
+        OUT --> GROUND
+        GROUND --> POLISH
+        POLISH --> TTS
+        POLISH --> RESP
+        TTS --> RESP
+    end
+
+    GW -->|"/voice audio"| STT
+    STT -->|"transcript"| LANG
+    GW -->|"/chat text, /vision photo"| LANG
+    ROUTE -->|"photo bytes"| VIS
+    CLS -->|"VisionResult"| A1
+    RETAKE --> RENDER
+    GATES -->|"refuse / refuse_and_refer"| RENDER
+    DECLINE --> RENDER
+    A1 & A2 & A3 & A4 & A5 & A6 & A7 -->|"SecureRepository, RBAC-scoped SQL"| SQL
+    A2 & A3 & A4 -->|"weather and price records"| FEEDS
+    A1 & A2 & A5 & A6 & A7 -->|"document sections"| EXP
+    RRF -->|"cited chunks"| SAFE
+    SQL --> SAFE
+    FEEDS --> SAFE
+    SAFE --> RENDER
+    RESP -->|"JSON + optional audio"| UI
+```
+
+**Notes on the diagram**
+- **The photo is analysed by the orchestrator** before the agents run, through `RemoteVision` → vision-service. A failed quality check becomes `ask_retake` in the Crop Health agent.
+- **`PIIMaskingFilter` is not yet wired into the services.** It is implemented and tested (`tests/test_safety.py::test_pii_masking_filter`), but no service installs it on its loggers today. The app logs farmer IDs, not raw utterances.
+- **The grounding check reports rather than blocks.** At runtime it records ungrounded numbers. `tests/test_eval.py` fails the build if any of the 78 eval answers has one.
