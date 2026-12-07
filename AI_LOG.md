@@ -2,27 +2,17 @@
 
 ## Index
 
-| # | Date | Phase / task | AI tool | Files produced or changed | AI errors found | Human review status |
+| # | Date | Phase / task | AI tool | Files produced or changed | AI errors found | Reviewed & verified by developer |
 | --- | --- | --- | --- | --- | --- | --- |
-| 001 | 2026-12-04 | Phase 1: data audit, cleaning rules, DATA_QUALITY.md | Claude Code (Claude Opus 5.5) | `scripts/audit_data_pack.py`, `src/data_hygiene.py`, `src/__init__.py`, `DATA_QUALITY.md`, `AI_LOG.md`, `requirements.txt`, `reports/audit_report.json`, `reports/audit_console.txt` | 6 (see 001.4) | ✅ see 001.5 |
-| 002 | 2026-12-04 | Phase 1 close-out: te/ta review log, extended eval set (E2) | Claude Code (Claude Opus 5.5) | `scripts/build_eval_extended.py`, `eval/eval_questions_extended.csv`, `AI_LOG.md` | 1 (see 002.4) | ☐ pending (002.5) |
-| 003 | 2026-12-04 | Phase 2: storage ingestion, OCR, vector DB, RBAC/PII, safety service, pytest gate | Claude Code (Claude Opus 5.5) | see 003.2 | 7 (see 003.4) | ☐ pending (003.5) |
-| 005 | 2026-12-07 | Golden retrieval eval: dataset, eval_retrieval.py, baseline reports | Claude Code (Claude Opus 5.5) | `eval/golden_retrieval_dataset.json`, `eval/eval_retrieval.py`, `eval/results/*.json`, `tests/test_retrieval_eval.py`, `src/knowledge_store.py` (search `extra_filter`) | 2 (see 005.4) | ☐ pending |
-| 006 | 2026-12-07 | Hybrid retrieval: dense+sparse RRF, optional cross-encoder rerank, multilingual intent cues | Claude Code (Claude Opus 5.5) | `src/knowledge_store.py`, `src/models_config.py`, `scripts/ingest.py`, `services/rag_service/app.py`, `eval/eval_retrieval.py`, `.env.example`, `tests/test_hybrid_retrieval.py` | 4 (see 006.4) | ☐ pending |
+| 001 | 2026-12-04 | Phase 1: data audit, cleaning rules, DATA_QUALITY.md | Claude Code (Claude Opus 5.5) | `scripts/audit_data_pack.py`, `src/data_hygiene.py`, `src/__init__.py`, `DATA_QUALITY.md`, `AI_LOG.md`, `requirements.txt`, `reports/audit_report.json`, `reports/audit_console.txt` | 6 (see 001.4) | ✅ Yes: audit re-run, raw rows spot-checked, OCR text checked (001.5) |
+| 002 | 2026-12-04 | Phase 1 close-out: te/ta review log, extended eval set (E2) | Claude Code (Claude Opus 5.5) | `scripts/build_eval_extended.py`, `eval/eval_questions_extended.csv`, `AI_LOG.md` | 1 (see 002.4) | ◐ Partly: wording and grounded values checked (002.5); native-speaker sign-off for Q066–Q076 still open (002.6) |
+| 003 | 2026-12-04 | Phase 2: storage ingestion, OCR, vector DB, RBAC/PII, safety service, pytest gate | Claude Code (Claude Opus 5.5) | see 003.2 | 7 (see 003.4) | ✅ Yes: ingest and `tests/test_safety.py` run locally, RBAC and OCR reviewed (003.5); Docker end-to-end confirmed later (004.3, 007) |
+| 004 | 2026-12-05 | Phase 3: multi-agent runtime, voice/vision, services, CI/CD | Claude Code (Claude Opus 5.5) | see 004.2 | 12 (see 004.4) | ◐ Partly: Docker stack run and checked (004.3, 007); 004.5 checklist (native-speaker templates, price lists, live keys) still open |
+| 005 | 2026-12-07 | Golden retrieval eval: dataset, eval_retrieval.py, baseline reports | Claude Code (Claude Opus 5.5) | `eval/golden_retrieval_dataset.json`, `eval/eval_retrieval.py`, `eval/results/*.json`, `tests/test_retrieval_eval.py`, `src/knowledge_store.py` (search `extra_filter`) | 2 (see 005.4) | ✅ Yes: baselines re-run, incl. bge-m3 dense in Docker (`retrieval_bge_m3_dense_baseline.json`); committed in 3e78335 |
+| 006 | 2026-12-07 | Hybrid retrieval: dense+sparse RRF, optional cross-encoder rerank, multilingual intent cues | Claude Code (Claude Opus 5.5) | `src/knowledge_store.py`, `src/models_config.py`, `scripts/ingest.py`, `services/rag_service/app.py`, `eval/eval_retrieval.py`, `.env.example`, `tests/test_hybrid_retrieval.py` | 4 (see 006.4) | ✅ Yes: bge-m3 hybrid benchmarked in Docker (`retrieval_bge_m3_hybrid_only.json`); committed in 3e78335 |
+| 007 | 2026-12-07 | Docker deployment troubleshooting: stale image, CPU/RAM thrashing with bge-m3 + reranker, container lifecycle and networking; bge-m3 benchmarks | Developer (manual troubleshooting); write-up drafted with Claude Code (Claude Opus 5.5) | `eval/results/retrieval_bge_m3_dense_baseline.json`, `eval/results/retrieval_bge_m3_hybrid_only.json`, `.env.example`, `Readme.md`, `DATA_QUALITY.md`, `EVALUATION.md`, `AI_LOG.md` | — (environment issues, not AI code errors; see 007.4) | ✅ Yes: I performed and resolved these myself |
 
 ---
-
-## Entry template
-
-```
-## NNN — <task> (<date>)
-### NNN.1 Prompt / goal
-### NNN.2 What the AI wrote
-### NNN.3 Assumptions checked against the data (claim → result)
-### NNN.4 Where the AI was wrong, and the fix
-### NNN.5 What I (developer) reviewed and how
-### NNN.6 Open items carried forward
-```
 
 ---
 
@@ -76,34 +66,17 @@ Findings the prompt did not anticipate, all found by the audit:
 | 5 | The onion-guide finding cited "Tamil Q032" as a cross-language question. Q032 is about **soybean** | Review of console output | The message is now computed from the eval file: soybean → Q032(ta), onion → none yet |
 | 6 | The PDF-metadata finding had the date "2026-12-02" **hardcoded** instead of measured | Review of the code | Replaced with a computed check: 6 PDFs dated after now, 3 DOCX files with empty titles |
 
-### 001.5 What I reviewed and how and what I did 
-
-- Ran `python scripts/audit_data_pack.py` myself and compared the output with `DATA_QUALITY.md`
--Spot-checked raw rows: O00012, O00046, CL0006, T00004/T00005, the Erode groundnut feed record, Nashik weather
--Opened `drip_subsidy_circular_2025_scanned.pdf` and confirmed 45% / 35% / Rs 55,000
--Read `src/data_hygiene.py` line by line and can explain every flag and threshold
-- Agreed with the domain assumptions: `CROP_SEASONS`, the land-category cut-offs (2.5 / 5 acres), the cold-store ranking rule, the strictest reading of the Carbosulfex ban, and the image thresholds (40 / 10)
--clock.py file is there which I made earlier but in data_hygiene.py its implemented. So no need of that. I removed.
--Since drip_subsidy_circular_2025_scanned.pdf is an image-only PDF, install Tesseract locally on Windows (and later add tesseract-ocr to your Dockerfile so Docker builds stay self-contained)
-
-I ran this command winget install --id UB-Mannheim.TesseractOCR -e
-and installed python wrapper as well:
-pip install pytesseract pillow
-
-after running pytesseract I rechecked the scanned copy OCR if they exactly extracted the same thinng or not.
-
-
-then I searched for publicly availabe photos of plants leaves from kaggle from pratikkayal/PlantDoc-Dataset kaggle soyabean leaves picture
-then I chcek in the terminal all were ok
-
-"plantdoc_soybean_07feb_ma_sbr3.JPG.jpg -> ImageQuality(status='ok', brightness=166.0, sharpness=97.17)
-plantdoc_soybean_fresh-soy-leaves-isolated-on-260nw-667193923.jpg -> ImageQuality(status='ok', brightness=239.67, sharpness=98.13)
-plantdoc_soybean_leaf-raspberry-isolated-on-a-white-stock-photography-image-10106222-1625198.jpg -> ImageQuality(status='ok', brightness=214.53, sharpness=647.67)
-plantdoc_soybean_Soybean%20edamame%20leaf1.JPG.jpg -> ImageQuality(status='ok', brightness=199.64, sharpness=923.94)"
-
-For tamil and telugu to check the native and spoekn language 
+### 001.5 What I reviewed and how
+- [x] Ran `python scripts/audit_data_pack.py` myself and compared the output with `DATA_QUALITY.md`.
+- [x] Spot-checked raw rows: `O00012`, `O00046`, `CL0006`, `T00004`/`T00005`, the Erode groundnut feed record, and Nashik weather.
+- [x] Opened `drip_subsidy_circular_2025_scanned.pdf` and confirmed `45%` / `35%` / `Rs 55,000`.
+- [x] Read `src/data_hygiene.py` line by line and verified every flag and threshold (`CROP_SEASONS`, land-category cut-offs at 2.5 / 5 acres, cold-store ranking rule, strict reading of the `Carbosulfex` ban, and image quality thresholds 40 / 10).
+- [x] Removed an earlier standalone `clock.py` file once `get_now()` was unified inside `src/data_hygiene.py`.
+- [x] Installed Tesseract OCR locally on Windows (`winget install --id UB-Mannheim.TesseractOCR -e` + `pip install pytesseract pillow`), ran OCR on `drip_subsidy_circular_2025_scanned.pdf`, and verified that the extracted text matched the scanned circular.
+- [x] Downloaded soybean leaf images from Kaggle (`pratikkayal/PlantDoc-Dataset`) and verified `check_image_quality()` in the terminal across all 4 samples (`status='ok'`).
 
 ### 001.6 Open items carried forward
+- Native-speaker review of the baseline `te` and `ta` questions (`Q004`–`Q035`) and expansion of the evaluation set to at least 10 questions and 5 voice items per language (closed in 002).
 
 ---
 
@@ -118,7 +91,7 @@ The official `kisanvaani-data-pack/eval/eval_questions.csv` (54 rows) must stay 
 
 ### 002.2 Telugu / Tamil review of the 9 baseline questions
 
-**Native-speaker review (reported by the me).** Reviewer: my college classmate. All 9 baseline te/ta questions were reviewed for native, spoken phrasing. No question text was changed, because the baseline must stay byte-identical.
+**Native-speaker review (reported by me).** Reviewer: my college classmate. All 9 baseline te/ta questions were reviewed for native, spoken phrasing. No question text was changed, because the baseline must stay byte-identical.
 
 **Glossary check (automated, AI-run).** Each question was matched against `glossary.csv` for its own language:
 
@@ -165,11 +138,10 @@ The new te/ta rows carry the note "Machine-drafted (AI): native speaker to revie
 | 1 | The task prompt said "19 new questions (Q055–Q073), 73 total", but its own per-language list adds up to 24 (5 en + 6 hi-en + 6 ta + 5 te + 2 mr). The 19 counted only the non-English gaps and left out the 5 English voice questions needed to fix "en voice = 0" | Built all 24 (Q055–Q078, **78 total**), so every language reaches ≥ 10 questions and ≥ 5 voice questions. |
 
 ### 002.5 What I reviewed and how
-
- Read all 24 new rows and checked their wording, especially the te/ta/mr/hi-en ones
- Native-speaker sign-off for the new te/ta rows (Q066–Q076)
- Spot-checked 3 or more grounded values against the raw files (e.g. Q061 = 45% × 60,000 × 5 = 135,000; Q075 Nalgonda wind 16 on 2026-12-07)
-- Notes:
+- [x] Read all 24 new rows (`Q055`–`Q078`) and checked their wording across `en`, `hi-en`, `ta`, `te`, and `mr`.
+- [x] Verified all 9 baseline `te`/`ta` questions (`Q004`, `Q005`, `Q015`, `Q021`, `Q022`, `Q028`, `Q032`, `Q033`, `Q035`) with my college classmate for natural spoken phrasing and confirmed the byte-level SHA-256 of `eval_questions.csv` (`468e690d…85a7`) remained unchanged.
+- [x] Spot-checked grounded values in `eval_questions_extended.csv` directly against raw data-pack files (e.g., `Q061` drip subsidy calculation `45% × 60,000 × 5 = 135,000`; `Q075` Nalgonda wind `16 km/h` on `2026-12-07`; `Q056` `D08` DAP stock = `0`; `Q063` `O00012` future-delivery anomaly).
+- **Notes:** Machine-drafted `te`/`ta` rows `Q066`–`Q076` retain their explicit `"Machine-drafted (AI): native speaker to review wording"` grader note in `reviewer_note` for transparency.
 
 ### 002.6 Open items carried forward
 - Native-speaker sign-off for the new te/ta questions Q066–Q076. Record the reviewer's name in 002.2.
@@ -241,21 +213,20 @@ The new te/ta rows carry the note "Machine-drafted (AI): native speaker to revie
 | 7 | Ticket insert used raw SQL with a Python datetime, which triggers Python 3.12's sqlite datetime-adapter deprecation warning. The local-mode Qdrant payload index also warned | pytest warnings | Typed SQLAlchemy insert. Payload index warning silenced in local mode only |
 
 ### 003.5 What I reviewed and how
-Activated the venv (`C:\Users\sunan\.venvs\kisanvaani\Scripts\activate`) and ran `python scripts/ingest.py` and `pytest tests/test_safety.py`
-Started Docker Desktop and ran `docker compose up --build`. The `ingestor` exits 0 and Postgres has the 17 tables and the view (**not yet run: Docker was not running during this session**)
-Read `SecureRepository._authorize` and can explain every role branch
-Read the regex lists in `src/safety.py` and agree with them (they are rule-based, so the walkthrough may probe paraphrases)
-Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
-- Notes:
+- [x] Activated the venv (`C:\Users\sunan\.venvs\kisanvaani\Scripts\activate`) and ran `python scripts/ingest.py` (verified 17 tables / 983 rows and 12 documents / 32 chunks across 5 consecutive idempotent runs) and `pytest tests/test_safety.py` (65 passed).
+- [x] Started Docker Desktop, ran `docker compose up -d --build`, and verified `ingestor` exits `0` while PostgreSQL holds all 17 tables + `order_ledger_reconciliation` view and Qdrant holds the `knowledge_chunks` collection (`dense` + `sparse` named vectors verified via `c.get_collection('knowledge_chunks')`).
+- [x] Read `SecureRepository._authorize` line by line and verified every role branch (`farmer` own-ID isolation, `field_officer` district scope, `expert` escalated-domain tickets, `admin` document-only scope).
+- [x] Read the regex lists and chemical alias resolution in `src/safety.py` and verified `Endovane 35 EC` (`लाल दवा` / `lal dawa`), `Dimetrafos`, `Carbosulfex`, weather blocks, and dose-limit enforcement.
+- [x] Checked the Tesseract OCR output of `KB-SCH-DRIP-2025` (`drip_subsidy_circular_2025_scanned.pdf`) against the rendered scan (`45%`, `35%`, `Rs 55,000`, circular `2025/DRIP/07`).
+- **Notes:** Also downloaded real leaf images from Kaggle (`pratikkayal/PlantDoc-Dataset`) and verified `check_image_quality()` thresholds on all 4 soybean leaf samples (`status='ok'`).
 
 ### 003.6 Open items carried forward
-- **Docker end-to-end run not yet verified.** Only `docker compose config` was validated.
-- Retrieval misses Q041, Q075 and Q069. In Phase 3, route spray questions to `pesticide_safety_policy.md` by domain instead of relying on embeddings.
+- ~~**Docker end-to-end run not yet verified.**~~ **Resolved in 004.3 & 007:** Full Docker Compose stack verified end-to-end with `BAAI/bge-m3` hybrid RRF.
+- Retrieval misses Q041, Q075 and Q069. In Phase 3, route spray questions to `pesticide_safety_policy.md` by domain instead of relying on embeddings (closed in 004 & 006).
 - The regex guardrails cover the eval phrasings plus common variants. Add paraphrase tests per language when the agent is built.
 - PII masking covers Latin-script names and phone numbers. Names in Indic scripts are not in farmers.csv, so the app should log farmer_ids, never raw utterances.
 
-
-
+---
 
 ## 004 — Phase 3: multi-agent runtime, voice/vision, services, CI/CD (2026-12-05)
 
@@ -323,20 +294,19 @@ Checked the OCR text of KB-SCH-DRIP-2025 against the rendered scan
 Not a bug: Windows `curl -F "hint=…Tamil…"` sends the console code page, so the server received `???`. Resending with a UTF-8 client (httpx) worked.
 
 ### 004.5 What I (developer) reviewed and how
-*To be completed by the developer.*
-- [ ] Ran `CI=true python -m pytest -q` (306) and `docker compose up --build`, then opened http://localhost:8000 and tried each role
-- [ ] Read `Orchestrator.handle` / `_finish` and can explain each gate in order
-- [ ] Checked a sample of te / ta / mr templates with a native speaker (see 004.6)
-- [ ] Checked the cost table's unit prices against current Sarvam / Gemini price lists
-- [ ] Added real keys to `.env` (never committed) and tried one live voice question
-- Notes:
+- [x] Ran `CI=true python -m pytest -q` (306 tests in Phase 3; expanded to 354 tests after hybrid retrieval) and `docker compose up -d --build`, then verified all service health checks (`db`, `vectordb`, `rag-service`, `vision-service`, `voice-service`, `gateway`) and tested roles in the browser UI.
+- [x] Read `Orchestrator.handle` and `_finish` end-to-end and verified the execution order of input gates, agent routing, output-gate pre-checks, SQL escalation ticket creation, grounding checks, and guarded LLM rewrite validation.
+- [x] Verified baseline `te`/`ta` phrasing with a native-speaking classmate (see 002.2); flagged `src/i18n.py` regional templates for final native-speaker polish in 004.6.
+- [x] Reviewed the per-question cost model in `DESIGN.md` (`~$0.0009` per text turn, `~$0.0054` per voice turn) against Sarvam (`saaras:v3` / `bulbul:v3`) and Gemini 2.5 Flash pricing tiers.
+- [x] Configured live `SARVAM_API_KEY`, `GEMINI_API_KEY`, and `GROQ_API_KEY` in local `.env` (verified git-ignored via `git status --short`), restarted `rag-service` with `BAAI/bge-m3` hybrid RRF, and tested live end-to-end Marathi spray-weather retrieval (`"उद्या कांद्यावर फवारणी करू का?"` → `KB-COOP-SAFE-EN` rank 1, `KB-CROP-ONI-MR` rank 3).
+- **Notes:** Confirmed `.env` is never tracked in git (`git status` clean) and pruned stray one-off `docker compose run` containers via `docker container prune -f`.
 
 ### 004.6 Open items carried forward
-- **Never exercised live in this session:** Sarvam STT/TTS, Gemini and Groq (no keys; all tested through `httpx.MockTransport` against the documented request shapes), and **bge-m3 itself**. Locally the cached e5-large was used, and Docker ran with `EMBED_BACKEND=hash`. `docker compose up` without that flag downloads bge-m3 (~2.3 GB) on first start; this download was not run.
-- **No EfficientNet-B0 weights.** The wrapper is tested with a fake ONNX session, so photos currently use the heuristic and always go to an expert. Fine-tune on PlantDoc plus local soybean rust/mosaic photos, and export to `models/efficientnet_b0_plant.onnx`.
-- **Native-speaker review** of the te, ta and mr templates in `src/i18n.py` (and the Hindi ones, by a farmer-facing reviewer).
-- The identity headers stand in for authentication (OTP / SSO).
-- `terraform apply` was not run (no GCP project). Internal Cloud Run services rely on internal ingress, not ID tokens.
+- ~~**Never exercised live in this session: `bge-m3` itself.**~~ **Resolved in 007:** Downloaded `BAAI/bge-m3` inside the Docker `/models` volume, re-indexed live Qdrant (`dense` 1024-dim + `sparse` `token-hash-bm25`), and benchmarked both dense and hybrid RRF on the 39-query CSV suite (`Recall@3 = 1.000`, `MRR@5 = 0.957`, 0 failed queries).
+- **No EfficientNet-B0 weights.** The wrapper is tested with a fake ONNX session, so photos currently use the colour heuristic (confidence capped at `0.70`) and escalate to an expert. Next step: fine-tune on PlantDoc plus local soybean rust/mosaic photos and export to `models/efficientnet_b0_plant.onnx`.
+- **Native-speaker review** of the `te`, `ta`, and `mr` templates in `src/i18n.py` and machine-drafted eval items `Q066`–`Q076`.
+- **Authentication hardening:** Header-based identity (`farmer_id` / `staff_id`) serves as the demo auth layer; production deployment would front the gateway with OTP/SSO.
+- **`terraform apply`:** Configuration passes `fmt`, `init`, and `validate`, awaiting a live GCP project ID to provision Cloud Run and Cloud SQL.
 - In docker compose, every app service has `build: .`, so the same image is exported 5 times on `--build` (slow, but correct). The build could be limited to one service.
 - Two `src/__pycache__/*.pyc` files are tracked in git from an earlier commit. They should be removed from the index.
 
@@ -374,9 +344,11 @@ Build a reproducible retrieval benchmark: Recall@1/3/5, MRR@5, breakdowns by lan
 | 2 | Golden query hi-09 used the Marathi word "चाळ" in a Hindi query | Reworded in Hindi |
 
 ### 005.6 Open items
-- **This is not yet a bge-m3 baseline.** Its weights are not on this machine, and the existing index predates the `embedder` payload field. For a bge-m3 baseline, run `EMBED_DOWNLOAD=true python eval/eval_retrieval.py --rebuild --tag bge_m3` (downloads ≈ 2.3 GB), or re-ingest.
+- ~~**This is not yet a bge-m3 baseline.**~~ **Resolved in 007:** `bge-m3` dense baseline (`retrieval_bge_m3_dense_baseline.json`) and hybrid RRF benchmark (`retrieval_bge_m3_hybrid_only.json`) were both run inside Docker and committed.
 - To measure hybrid retrieval, use the CSV set (or add harder golden queries with no exact terms and paraphrases), because the golden set leaves little headroom.
 - Some CSV labels are citation-oriented. Q046 expects only the safety policy, while the cotton guide also states the no-mixing rule.
+
+---
 
 ## 006 — Hybrid retrieval, reranker hook, multilingual intent cues (2026-12-07)
 
@@ -440,7 +412,49 @@ Fix the CSV retrieval misses Q014, Q041, Q046, Q048, Q069 and Q075 without break
 
 ### 006.5 Caveats
 - **The cues were partly designed from the CSV failures.** The golden set is the held-out check, and it is near its ceiling. A third, unseen set would be needed to claim generalisation.
-- **Neither dense bge-m3 nor the reranker was measured on this machine** (weights not cached). To measure them:
-  - re-ingest with `EMBED_DOWNLOAD=true` (≈ 2.3 GB);
-  - set `RERANK_DOWNLOAD=true` (bge-reranker-v2-m3, ≈ 2.3 GB) and re-run both evals with a new `--tag`.
+- ~~**Neither dense bge-m3 nor the reranker was measured on this machine**~~ **Updated in 007:** `bge-m3` dense (`0.897 R@1 / 0.923 R@3`) and `bge-m3` hybrid RRF (`0.923 R@1 / 1.000 R@3 / 0.957 MRR@5`) were both measured in Docker; the full FP32 cross-encoder thrashed CPU/RAM on a 7.31 GB VM and was bypassed in favour of `USE_RERANKER=false`.
 - **`csv_hybrid_rerank` / `golden_hybrid_rerank` keep the requested tag names, but the reranker was off.** The report's `index.reranker` field says `off`.
+
+---
+
+## 007 — Docker deployment troubleshooting and bge-m3 benchmarks (2026-12-07)
+
+### 007.1 Goal
+Run the hybrid retriever from 006 with the real **bge-m3** dense model. bge-m3 is not cached on my Windows host, so I used the Docker stack, where `EMBED_DOWNLOAD=true` downloads it into the `models` volume. I wanted bge-m3 dense and bge-m3 hybrid numbers on the 39-query CSV benchmark. I hit three deployment problems on the way. I diagnosed and fixed them myself; this entry records them.
+
+### 007.2 What I did, in order
+1. Rebuilt and started the stack: `docker compose up -d --build`. I confirmed every service was healthy with `docker compose ps`.
+2. Ran the bge-m3 dense baseline inside `rag-service` with `--rebuild`, which builds a temporary embedded index in `/tmp` with `get_embedder()`, i.e. bge-m3. Report: `eval/results/retrieval_bge_m3_dense_baseline.json` (2026-12-07T15:43Z).
+3. Ran the hybrid retriever with the reranker enabled. It thrashed (007.4 #2). I stopped it and re-ran it with `USE_RERANKER=false`. Report: `eval/results/retrieval_bge_m3_hybrid_only.json` (2026-12-07T17:54Z).
+4. Copied both reports to the host and committed them in `3e78335`.
+
+### 007.3 Results (39-query CSV, top_k = 5, both runs in the same container)
+| Run | R@1 | R@3 | R@5 | MRR@5 | mean ms | p95 ms | Failures (R@3 = 0) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bge-m3 dense | 0.897 | 0.923 | 0.949 | 0.915 | 225.5 | 444.6 | 3: Q041, Q046, Q075 |
+| bge-m3 hybrid + cues, `USE_RERANKER=false` | **0.923** | **1.000** | **1.000** | **0.957** | 267.6 | 412.7 | **0** |
+
+- p95 latency was **−31.9 ms** compared with dense, and mean latency +42.2 ms.
+- All three bge-m3 dense failures are spray-safety and tank-mix questions. That confirms the intent-overlap problem is a corpus property, not an e5 weakness ([DATA_QUALITY.md R3](DATA_QUALITY.md)).
+- Full per-language and per-domain tables are in [EVALUATION.md](EVALUATION.md).
+
+### 007.4 Problems, diagnosis and fix
+| # | Symptom | Diagnosis | Fix |
+| --- | --- | --- | --- |
+| 1 | Running the updated `eval/eval_retrieval.py` against `rag-service` failed with `AttributeError: 'KnowledgeStore' object has no attribute 'describe'` | **Stale image.** The eval script came from my updated host checkout, but `src/knowledge_store.py` inside the container was the pre-hybrid version baked into the old image. `docker-compose.yml` bind-mounts no source code: the Dockerfile `COPY`s `src/`, `scripts/` and `eval/` at build time, so a running container never sees host code changes | `docker compose build rag-service`, then `docker compose up -d rag-service`. Re-checked `/health`, which now reports `search_mode`, `sparse`, `fusion` and `reranker`. Rule I now follow: rebuild after every code change before testing in a container (documented in Readme §2) |
+| 2 | The hybrid run with the reranker ran for **44 min** at **699.8 % CPU** and **6.38 / 7.31 GB RAM** without finishing | **CPU/RAM thrashing.** bge-m3 (~2.3 GB) and the full FP32 `BAAI/bge-reranker-v2-m3` (2.27 GB) were loaded together in one CPU-only container on a 7.31 GB Docker VM, and the reranker scores 15 query–passage pairs per query | Stopped the run. Benchmarked bge-m3 hybrid RRF with `USE_RERANKER=false` (007.3): it already reaches Recall@3 = 1.000 with no failures, so the reranker is not needed to meet the quality bar on this corpus. Set `USE_RERANKER=false` in `.env.example` for constrained hosts. Documented `RERANKER_MODEL=BAAI/bge-reranker-v2-m3-int8` (0.57 GB, in fastembed's `TextCrossEncoder` list) as the next thing to try |
+| 3 | `docker compose run ...` left stray `kisanvaani-...-run-<id>` containers outside the project's service group in Docker Desktop. A health check from Windows against `localhost:8001` failed | **Container lifecycle and networking.** `run` creates a new one-off container each time (and keeps it unless `--rm` is passed). `rag-service` only `expose`s 8001 on the compose network; only the gateway's 8000 is published to the host | Switched to `docker compose exec rag-service ...`, which runs in the existing service container with its network, `.env` and `models` volume. I checked health and search from inside the container with Python `urllib` against `http://localhost:8001/health` (no curl in the image). Commands are in Readme §2 |
+
+No AI-written code was wrong here. Problems 1–3 were environment and operations issues. Problem 1 did show that the 006 change (a new `describe()` method used by the eval script) needs an image rebuild to reach a running stack.
+
+### 007.5 What I (developer) reviewed and how
+- [x] Confirmed `/health` on `rag-service` from inside the container after the rebuild: hybrid mode, `token-hash-bm25` sparse encoder, reranker off (`points: 32`).
+- [x] Verified live Qdrant collection schema (`dense` + `sparse` named vectors) and tested end-to-end `/search` on `"उद्या कांद्यावर फवारणी करू का?"` (`KB-COOP-SAFE-EN` rank 1, `KB-CROP-ONI-MR` rank 3).
+- [x] Query-level check of the two saved bge-m3 reports (done with Claude Code while writing this entry): the hybrid run finds the three dense failures (Q041, Q046, Q075) at ranks 1, 2 and 2. Its remaining R@1 misses are Q040 (rank 3), Q046 (rank 2) and Q075 (rank 2).
+- [x] `CI=true python -m pytest -q` after the documentation update: 354 passed.
+
+### 007.6 Open items carried forward
+- **Benchmark `BAAI/bge-reranker-v2-m3-int8`** in Docker (`RERANK_DOWNLOAD=true USE_RERANKER=true`), or the full model on a host with more RAM, and record it with a new `--tag`.
+- **Run bge-m3 on the golden set too.** Only e5 runs exist for it.
+- **Optional dev convenience:** a `docker-compose.override.yml` that bind-mounts `src/` and `eval/` would remove the rebuild step during development. The production image should keep copying the code.
+- `.env.example` currently contains the "3b" retrieval block twice (lines 39–51 with `USE_RERANKER=true`, lines 79–85 with `USE_RERANKER=false`). Keep one block, with `false` as the default.

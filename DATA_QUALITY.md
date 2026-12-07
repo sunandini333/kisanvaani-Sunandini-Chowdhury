@@ -23,6 +23,16 @@ This report lists every problem found in `kisanvaani-data-pack/` and how the sys
 
 In the **Where** column, items marked *Phase 2* describe planned ingestion or agent behaviour that is not built yet. Every other item is already implemented in `src/data_hygiene.py`.
 
+**Status update (2026-12-07).** Sections 1–6 are my original Phase 1 audit record, and I have kept them unchanged. Since then I built the *Phase 2* items in Phases 2 and 3:
+- ingestion into SQL with the hygiene flags persisted;
+- Tesseract OCR of the scanned circular;
+- the `order_ledger_reconciliation` view;
+- RBAC and PII masking;
+- the safety service;
+- the 7-agent router.
+
+The tests that cover them are listed in [EVALUATION.md §4](EVALUATION.md). Section 7 is new. It records the data problems I found in the **knowledge base itself** while evaluating retrieval, and how the retriever handles them.
+
 ---
 
 ## 2. Structured tables (`structured/*.csv`)
@@ -133,3 +143,17 @@ Measured on grayscale images resized to 800 px wide (Laplacian variance depends 
 | E3 | **Machine-drafted Telugu and Tamil** (`machine_drafted_te_ta`) | 9 te/ta questions. 8 have a "Native speaker to review" note. **Q032 (ta) has no note** but is also machine-drafted | Native-speaker review of all 9, plus the new ones. Log every fix in AI_LOG.md |
 | E4 | Expected numbers not in any file (`must_include_traceability`) | Q026 "99,000" is computed (55% × Rs 60,000 × 3 acres). Q030 "55,000" exists only in the scanned PDF | Q026 is calculated by a tool from table and document values, never by the LLM. Q030 needs OCR (K1) |
 | E5 | Mix (`mix`, `trap_types`) | 29 trap questions across 22 trap types, and 25 plain questions. 34 voice, 17 text, 3 photo | Report eval results per language, domain and trap type |
+
+---
+
+## 7. Multilingual knowledge base: retrieval data problems (found during evaluation)
+
+I found these problems by running `eval/eval_retrieval.py` on the 39 RAG rows of `eval/eval_questions_extended.csv` and on the 25-query golden set (`eval/golden_retrieval_dataset.json`). They are properties of the corpus, not of a model: upgrading the dense model from e5-large to bge-m3 did not remove them (see R3). The code is in `src/knowledge_store.py`; the tests are in `tests/test_hybrid_retrieval.py`.
+
+| # | Problem | Evidence | Handling |
+| --- | --- | --- | --- |
+| R1 | **Corpus language skew: 10 English documents vs 1 Hindi and 1 Marathi** | `knowledge/manifest.csv`: `en` 10, `hi` 1 (`KB-CROP-SOY-HI`), `mr` 1 (`KB-CROP-ONI-MR`). Every cooperative policy (`KB-COOP-SAFE-EN`, `KB-COOP-CS-EN`, `KB-COOP-ORD-EN`, `KB-COOP-PAY-EN`) is English. In my first hybrid run, any Devanagari word in the question (`फसल`, `दिनों`, `कांदा` …) is rare across the 32 chunks, so Qdrant's IDF weighted it heavily. The sparse channel then pulled the single Hindi or Marathi crop guide above the English policy that actually answers. Golden-set Hindi Recall@1 fell from 1.00 to 0.56 (hi-06, hi-07, hi-08 ranked `KB-CROP-SOY-HI` first), and CSV Q019/Q024/Q027 did the same (AI_LOG 006.4 #2) | 1. Added **Indic stopwords** for `hi`, `mr`, `te` and `ta` (का, से, में, है, आहे, ला, లో, ஒரு …) to `TokenHashSparseEncoder`. 2. **The sparse query carries known vocabulary only** (`KnowledgeStore.sparse_query_text`): Latin-script words (DAP, KCC, chemical names), matched glossary terms, canonical chemical names resolved from any alias (`लाल दवा` → `Endovane 35 EC`), and the English cue phrases. Free-form native-script phrasing is left to the dense model, which handles cross-lingual meaning. Result: golden Hindi Recall@1 back to 1.000 (`retrieval_golden_hybrid_rerank.json`), with CSV Recall@3 = 1.000 |
+| R2 | **Inflected / agglutinative Indic morphology** | Dropping one trailing vowel sign (the Phase 2 `_stem`) does not link Tamil consonant doubling (`காப்பீடு` → `காப்பீட்டு`, two different stems) or Marathi case endings (`कांदा` → `कांद्यावर`) | `TokenHashSparseEncoder.tokens()` emits, for every non-Latin word, the word, its **trailing-mark stem** and a **4-code-point prefix token**. Inflected forms therefore share a sparse term (`test_sparse_tokens_share_indic_stems`). Latin words are left untouched |
+| R3 | **Intent overlap between crop guides and cooperative policies** | The question names a crop in the farmer's language, but the answer is an English policy. `"उद्या कांद्यावर फवारणी करू का?"` (Q041) retrieved the Marathi onion guide instead of the spray-safety policy. The tank-mix question `Florimectin + Imidrin` (Q046) retrieved the cotton guide. e5-large dense missed Q014, Q041, Q046, Q048, Q069 and Q075 at Recall@3; **bge-m3 dense still missed Q041, Q046 and Q075** (`retrieval_bge_m3_dense_baseline.json`) | **Multilingual intent cues** (`QUERY_CUES`): `spray_safety`, `tank_mix`, `cold_storage`, `money_debit`, `input_order`, `fertiliser` and `credit_loan`. Each has terms in en, Hinglish, hi, mr, te and ta (फवारणी, మందు కొట్ట, குளிர்பதன, शीतगृह, पैसे कट, किस्त …) and appends the policy's canonical English vocabulary to both channels. `tank_mix` also fires when two chemicals are named under any alias. **Conflict guards:** `skip_if_problem` suppresses `spray_safety` when a pest or disease is named (that question wants the crop guide), and `skip_terms` suppresses `cold_storage` for storage weight-loss and sell-vs-store questions (hi-09, Q047), which the onion guide answers. With bge-m3 hybrid, all three bge-m3 dense failures are fixed and no CSV query fails |
+| R4 | **Superseded circular must never leak into fused results** | `KB-SCH-DRIP-2025` (`is_current=False`, OCR) vs `KB-SCH-DRIP-2026` (`is_current=True`). With two retrieval channels, a filter applied only after fusion would let the 2025 chunk take an RRF slot | The `is_current` filter (and any `extra_filter`) is passed into **both** the dense and the sparse `Prefetch`, so superseded chunks never enter RRF fusion. `include_superseded=True` / `{"is_current": [true, false]}` is used only for explicit history questions (Q030, golden en-06). Tests: `test_hybrid_search_respects_is_current_filter`, `test_q026_default_search_hides_superseded` |
+| R5 | **Ground-truth labels that are citation-oriented** | Some CSV rows list one expected source where two documents are relevant. Q040 ("spray soybean tomorrow?") expects only the soybean guide, but the spray-safety policy is also correct. Q046 expects only the safety policy, while the cotton guide states the same no-mixing rule | I did not tune toward these labels. They are the remaining Recall@1 misses (Q040 rank 3, Q046 rank 2, Q075 rank 2 with bge-m3 hybrid) and are reported as such in [EVALUATION.md](EVALUATION.md) |
