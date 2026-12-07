@@ -11,6 +11,7 @@
 | 005 | 2026-12-07 | Golden retrieval eval: dataset, eval_retrieval.py, baseline reports | Claude Code (Claude Opus 5.5) | `eval/golden_retrieval_dataset.json`, `eval/eval_retrieval.py`, `eval/results/*.json`, `tests/test_retrieval_eval.py`, `src/knowledge_store.py` (search `extra_filter`) | 2 (see 005.4) | ✅ Yes: baselines re-run, incl. bge-m3 dense in Docker (`retrieval_bge_m3_dense_baseline.json`); committed in 3e78335 |
 | 006 | 2026-12-07 | Hybrid retrieval: dense+sparse RRF, optional cross-encoder rerank, multilingual intent cues | Claude Code (Claude Opus 5.5) | `src/knowledge_store.py`, `src/models_config.py`, `scripts/ingest.py`, `services/rag_service/app.py`, `eval/eval_retrieval.py`, `.env.example`, `tests/test_hybrid_retrieval.py` | 4 (see 006.4) | ✅ Yes: bge-m3 hybrid benchmarked in Docker (`retrieval_bge_m3_hybrid_only.json`); committed in 3e78335 |
 | 007 | 2026-12-07 | Docker deployment troubleshooting: stale image, CPU/RAM thrashing with bge-m3 + reranker, container lifecycle and networking; bge-m3 benchmarks | Developer (manual troubleshooting); write-up drafted with Claude Code (Claude Opus 5.5) | `eval/results/retrieval_bge_m3_dense_baseline.json`, `eval/results/retrieval_bge_m3_hybrid_only.json`, `.env.example`, `Readme.md`, `DATA_QUALITY.md`, `EVALUATION.md`, `AI_LOG.md` | — (environment issues, not AI code errors; see 007.4) | ✅ Yes: I performed and resolved these myself |
+| 008 | 2026-12-08 | Frontend UI troubleshooting: cross-user chat leakage and stale async responses on role/ID switch | Developer (issue discovery & verification); fix implemented with Claude Code | `frontend/app.js`, `AI_LOG.md` | — (UI state/UX bug caught during manual multi-role testing; see 008.4) | ✅ Yes: verified via git diff, docker compose build --no-cache gateway, and browser testing across F0002 / S001 / S101 |
 
 ---
 
@@ -458,3 +459,49 @@ No AI-written code was wrong here. Problems 1–3 were environment and operation
 - **Run bge-m3 on the golden set too.** Only e5 runs exist for it.
 - **Optional dev convenience:** a `docker-compose.override.yml` that bind-mounts `src/` and `eval/` would remove the rebuild step during development. The production image should keep copying the code.
 - `.env.example` currently contains the "3b" retrieval block twice (lines 39–51 with `USE_RERANKER=true`, lines 79–85 with `USE_RERANKER=false`). Keep one block, with `false` as the default.
+
+---
+
+## 008 — Frontend session isolation on user switch (2026-12-08)
+
+### 008.1 Prompt / goal
+I was testing role switching in the web app (`http://localhost:8000`). When I switched from a farmer (`F0002`) to a field officer (`S001`) or an expert (`S101`) with the **Use** button, the previous user's chat messages stayed on screen. The new session should have started empty. My goal was to give every user switch a clean session, without changing the identity headers or any RBAC behaviour.
+
+### 008.2 What was changed (`frontend/app.js` only, +41 / −5)
+- **Session counter.** I added `state.session`, a counter that only ever increases. It is bumped every time **Use** signs in with a different `farmer_id` / `staff_id` than the current one. Changing only the role or district with the same ID, and the automatic sign-in on page load, do not bump it.
+- **`resetSession()`**, called from `signIn()` when the ID changes. It:
+  - bumps the counter and sets `state.me = null`;
+  - stops any recording in progress;
+  - clears the chat transcript (`#messages`), the question box and any pending photo or recording (`clearAttachment()`);
+  - clears the expert-queue list and its count badge;
+  - switches back to the **Ask** tab (`showTab("chat")`).
+- **Guards on async callbacks.** Each async operation records the session it started in, and drops its result if the session has changed since. This covers:
+  - `send()`: the `/chat`, `/voice` and `/vision` answers, and their error messages;
+  - `refreshQueue()`: the `/escalations` list;
+  - `signIn()`: the `/me` response, if the user switched again while it was in flight;
+  - the `MediaRecorder` `onstop` handler: a recording made by the previous user is discarded.
+- **What did not change:** `headers()` (`X-User-Id` / `X-User-Role` / `X-User-District`), `api()`, the `localStorage` keys (`kv.user`, `kv.district`, `kv.role`) and all gateway code. RBAC behaviour is identical. On purpose, I did not keep per-user chat history in `sessionStorage`: on a shared phone, the next person could read the previous farmer's loans and balances from it.
+
+### 008.3 Root cause & verification
+- **The data was always isolated on the server.** `load_auth_context` and `SecureRepository` check the `X-User-Id` header against the DB on every request. After a switch, every *new* request was answered for the new user only.
+- **The leak was purely client-side.** `frontend/app.js` kept one shared DOM transcript (`<ol id="messages">`) for the whole page, and nothing cleared it when the identity changed. The previous farmer's answers therefore stayed visible to whoever used the phone next.
+- **Async results were never invalidated.** A slow `/chat` or `/voice` answer started by the previous user would still be appended after the switch, which is a race between the switch and in-flight requests.
+- **The rebuild requirement is the same lesson as 007.4 #1.** The gateway serves `frontend/` from the files copied into the image (`StaticFiles(directory=FRONTEND_DIR)`; nothing is bind-mounted). So the container kept serving the old `app.js` until I rebuilt it, and the browser also cached the old file.
+- `CI=true python -m pytest -q tests/test_api.py` passed (14 tests, including `test_frontend_is_served`).
+
+### 008.4 Problems, diagnosis and fix
+| # | Symptom (manual UI testing) | Diagnosis | Fix |
+| --- | --- | --- | --- |
+| 1 | Chat bubbles persisted across user switches (`F0002` → `S001` / `S101`) | One shared, never-cleared DOM transcript in `frontend/app.js`. The server-side RBAC was correct | `resetSession()` clears the transcript, input, attachments and queue, and resets to the Ask tab, whenever **Use** switches to a different user ID |
+| 2 | Risk of a slow in-flight request from the previous user rendering into the new user's chat. After the fix, the browser kept showing the old behaviour | The async callbacks had no notion of which user started them. The gateway image and the browser cache both still held the old `app.js` | `state.session` checks in every async callback. I rebuilt the gateway with `docker compose build --no-cache gateway` and verified with a hard browser reload (`Ctrl + Shift + R`) |
+
+### 008.5 What I (developer) reviewed and how
+- Inspected `git diff frontend/app.js` and confirmed that `headers()`, `api()` and the gateway were untouched.
+- Rebuilt and restarted the gateway without cache: `docker compose build --no-cache gateway && docker compose up -d gateway`. Then I hard-refreshed the browser (`Ctrl + Shift + R`).
+- Verified clean session isolation by switching between `F0002` (farmer), `S001` (field officer) and `S101` (expert). Each switch starts on the Ask tab with an empty chat, and the expert queue reloads for the new user.
+
+### 008.6 Open items carried forward
+- **ID placeholder.** The staff placeholder reads "Staff ID e.g. S001" for both Field Officer and Expert. Show `S001` for Field Officer and `S101` for Expert.
+- **Blob URL clean-up.** Object URLs created for photo and recording previews are not revoked when a session is reset (a small memory leak in long sessions). Call `URL.revokeObjectURL` in `resetSession()`.
+- **Cache busting.** Serve `app.js` with a content hash or `Cache-Control: no-cache`, so a rebuilt gateway is picked up without a hard reload.
+- **No automated browser test.** The UI behaviour is verified manually only. A Playwright test for "switch user → empty chat" would guard against regressions.

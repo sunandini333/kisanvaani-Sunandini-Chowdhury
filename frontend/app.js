@@ -12,6 +12,10 @@ const state = {
   photo: null,
   audio: null,
   recorder: null,
+  // Bumped every time the signed-in user changes. Async work (a /chat call, a queue refresh, a
+  // recording) remembers the value it started with and drops its result if it no longer matches,
+  // so a slow answer for the previous user can never appear in the next user's chat.
+  session: 0,
 };
 
 const HINTS = {
@@ -60,12 +64,31 @@ function setRole(role) {
   $("hint").textContent = HINTS[role];
 }
 
+// Switching to a different farmer_id / staff_id starts a clean conversation: the previous
+// user's questions and answers (loans, balances, orders) must not stay on screen for the next
+// person using the same phone. Nothing is kept in storage, for the same reason.
+function resetSession() {
+  state.session += 1;
+  state.me = null;
+  if (state.recorder && state.recorder.state === "recording") state.recorder.stop();   // discarded in onstop
+  $("messages").replaceChildren();
+  $("text").value = "";
+  clearAttachment();
+  $("queue-list").replaceChildren();
+  $("queue-count").textContent = "";
+  showTab("chat");
+}
+
 async function signIn() {
-  state.userId = $("user-id").value.trim();
+  const userId = $("user-id").value.trim();
+  if (userId !== state.userId) resetSession();
+  state.userId = userId;
   state.district = $("district").value.trim();
   const who = $("who");
+  const session = state.session;
   try {
     const me = await api("/me");
+    if (session !== state.session) return;        // user switched again while /me was in flight
     state.me = me;
     localStorage.setItem("kv.user", state.userId);
     localStorage.setItem("kv.district", state.district);
@@ -76,6 +99,7 @@ async function signIn() {
     who.classList.remove("error");
     refreshQueue();
   } catch (err) {
+    if (session !== state.session) return;
     state.me = null;
     who.textContent = err.message;
     who.classList.add("error");
@@ -170,12 +194,14 @@ async function toggleMic() {
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const session = state.session;
     const chunks = [];
     const rec = new MediaRecorder(stream);
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
       btn.setAttribute("aria-pressed", "false");
+      if (session !== state.session) return;      // recorded by the previous user: discard
       clearAttachment();
       state.audio = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
       $("rec-preview").src = URL.createObjectURL(state.audio);
@@ -206,6 +232,8 @@ async function send(evt) {
   const audio = state.audio;
   if (!text && !photo && !audio) return;
 
+  const session = state.session;
+  const current = () => session === state.session;
   $("send").disabled = true;
   try {
     if (audio) {
@@ -215,6 +243,7 @@ async function send(evt) {
       fd.append("language", language);
       fd.append("hint", text);
       const out = await api("/voice", { method: "POST", body: fd });
+      if (!current()) return;
       if (!out.response) addError(out.transcript.error || "Could not understand the recording.");
       else addBot(out.response, { transcript: out.transcript.text, speech: out.speech });
     } else if (photo) {
@@ -223,19 +252,23 @@ async function send(evt) {
       fd.append("image", photo, photo.name || "leaf.jpg");
       fd.append("text", text);
       fd.append("language", language);
-      addBot(await api("/vision", { method: "POST", body: fd }));
+      const resp = await api("/vision", { method: "POST", body: fd });
+      if (!current()) return;
+      addBot(resp);
     } else {
       addUser(text);
-      addBot(await api("/chat", {
+      const resp = await api("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, language }),
-      }));
+      });
+      if (!current()) return;
+      addBot(resp);
     }
     $("text").value = "";
     clearAttachment();
   } catch (err) {
-    addError(err.message);
+    if (current()) addError(err.message);
   } finally {
     $("send").disabled = false;
   }
@@ -249,13 +282,16 @@ async function refreshQueue() {
     list.appendChild(el("li", "empty", "Sign in to see escalations."));
     return;
   }
+  const session = state.session;
   try {
     const status = $("queue-status").value;
     const { escalations } = await api(`/escalations?status=${encodeURIComponent(status)}`);
+    if (session !== state.session) return;        // queue of the previous user
     $("queue-count").textContent = status === "open" && escalations.length ? escalations.length : "";
     if (!escalations.length) list.appendChild(el("li", "empty", "No escalations."));
     escalations.forEach((e) => list.appendChild(queueItem(e)));
   } catch (err) {
+    if (session !== state.session) return;
     list.appendChild(el("li", "empty", err.message));
   }
 }
